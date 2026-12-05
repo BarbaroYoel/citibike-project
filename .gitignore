@@ -1,0 +1,19 @@
+# Datos crudos y procesados
+data/raw/
+data/csv/
+data/parquet/
+*.zip
+*.parquet
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Sistema
+.DS_Store
+
+# Memoria local del agente (no versionar)
+.agent-memory/
