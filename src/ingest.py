@@ -231,6 +231,24 @@ def normalize_text(name: str, *, upper: bool = False):
     return F.upper(value) if upper else F.lower(value)
 
 
+def canonical_station_id(name: str):
+    """Normaliza IDs numéricos eliminando ceros finales de la parte decimal.
+
+    En enero de 2024, 92 estaciones aparecen con dos IDs para el mismo nombre y
+    coordenadas: ``6948.1`` y ``6948.10``, ``6923.2`` y ``6923.20``, etc. El ID
+    con el cero final suele usarse en un solo sentido (a menudo solo llegadas),
+    así que sin unificarlos el flujo neto por estación es artificial. La regla
+    solo actúa sobre IDs con parte decimal y al menos un dígito distinto de cero
+    antes de los ceros finales; no toca IDs como ``4028.03`` ni ``SYS038``.
+    """
+    value = normalize_text(name, upper=True)
+    has_trailing_zeros = value.rlike(r"^\d+\.\d*[1-9]0+$")
+    return F.when(
+        has_trailing_zeros,
+        F.regexp_replace(value, r"0+$", ""),
+    ).otherwise(value)
+
+
 def parse_timestamp(name: str):
     column = F.col(name)
     return F.coalesce(
@@ -247,9 +265,9 @@ def normalize(df: DataFrame) -> DataFrame:
         started.alias("started_at"),
         ended.alias("ended_at"),
         trim_null("start_station_name").alias("start_station_name"),
-        normalize_text("start_station_id", upper=True).alias("start_station_id"),
+        canonical_station_id("start_station_id").alias("start_station_id"),
         trim_null("end_station_name").alias("end_station_name"),
-        normalize_text("end_station_id", upper=True).alias("end_station_id"),
+        canonical_station_id("end_station_id").alias("end_station_id"),
         F.col("start_lat").cast("double").alias("start_lat"),
         F.col("start_lng").cast("double").alias("start_lng"),
         F.col("end_lat").cast("double").alias("end_lat"),

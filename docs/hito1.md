@@ -79,6 +79,7 @@ Al generar el primer Parquet se verificaron los conteos leyendo los CSV fila a f
 - **Parquet de enero:** **74.1 MB** en 1 archivo con `TIMESTAMP_MILLIS` y Snappy (la estimación previa era ~97 MB). La proyección de los 6 meses sigue por debajo de 1 GB.
 - **Porcentaje de enero:** 10.0390 % bruto y 10.0045 % limpio sobre el total corregido; el 10.04 % se mantiene a dos decimales.
 - **Timestamps:** se escriben como `TIMESTAMP_MILLIS` (UTC explícito). DuckDB los lee como `TIMESTAMP WITH TIME ZONE`; para el baseline hay que fijar `TimeZone='America/New_York'`.
+- **IDs de estación (F2-03):** 92 estaciones aparecían con dos IDs por ceros finales (`6948.1` y `6948.10`, mismo nombre y coordenadas). Se unificaron en la ingesta: 2 262 IDs → 2 170, sin conflictos. Sin la corrección, el flujo neto por estación producía valores artificiales de ±100 %.
 
 ## 9. Referencias
 

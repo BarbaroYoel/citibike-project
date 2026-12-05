@@ -5,6 +5,11 @@ data/parquet/
 *.zip
 *.parquet
 
+# Resultados grandes generados localmente
+results/demand_station_hour.csv
+results/perf/_spark-events/
+results/.tmp-*/
+
 # Python
 __pycache__/
 *.py[cod]

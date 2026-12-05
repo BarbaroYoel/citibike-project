@@ -34,7 +34,11 @@ análisis es la estación y la hora local de Nueva York.
 - **Privacidad:** no hay identificadores personales; `ride_id` es aleatorio y no
   hay ID de usuario. Solo se publican agregados.
 - **Enero:** 1 888 085 filas brutas; 1 881 587 limpias; 6 498 descartadas
-  (0.3442 %); Parquet de 74.1 MB en 1 archivo.
+  (0.3442 %); Parquet de 74.09 MB en 1 archivo.
+- **IDs de estación:** se unifican los ceros finales de la parte decimal
+  (`6948.1` y `6948.10` son la misma estación). Sin esta corrección había 92
+  pares duplicados y flujos netos artificiales de ±100 %; tras unificar quedan
+  2 170 estaciones, sin conflictos de nombre ni coordenadas.
 
 ## Arquitectura
 
@@ -62,22 +66,26 @@ Dashboard HTML interactivo (dashboard/index.html)
 El host usa Python 3.14, incompatible con PySpark 3.5.1; todo se ejecuta dentro
 de la imagen del curso.
 
-**Comando único de la fase actual (ingesta):**
+**Comandos dentro de la imagen del curso:**
 
 ```bash
-docker run --rm -v "$PWD:/work" -w /work pgvd:2026 bash -lc 'MONTHS=202401 bash run.sh'
-```
-
-Dentro del contenedor también se puede ejecutar:
-
-```bash
+# Ingesta: CSV → Parquet limpio
 MONTHS=202401 bash run.sh
 MONTHS=202401,202402 bash run.sh
 MONTHS=all bash run.sh
+
+# Consultas F2-03: demanda, flujo neto y baseline DuckDB
+python src/queries.py --month 2024-01
 ```
 
-El pipeline completo (consultas, clustering y dashboard) se añadirá al mismo
-`run.sh` en las tareas F2-03 a F2-06.
+Desde el host, con el proyecto montado:
+
+```bash
+docker run --rm -v "$PWD:/work" -w /work pgvd:2026 bash -lc 'MONTHS=202401 bash run.sh'
+docker run --rm -v "$PWD:/work" -w /work pgvd:2026 python src/queries.py --month 2024-01
+```
+
+El comando único que ejecuta todo el pipeline se añadirá en F2-06.
 
 **Descarga de datos:**
 
@@ -113,10 +121,10 @@ citibike-project/
 │   └── requirements.txt       # Plotly, instalado en venv local
 ├── results/
 │   ├── quality.csv            # F2-02: métricas de ingesta
-│   ├── demand_station_hour.csv
-│   ├── net_flow_station.csv
-│   ├── station_clusters.csv
-│   └── perf/                  # tiempos, memoria, particiones y shuffle
+│   ├── demand_station_hour.csv # F2-03: generado, no versionado (~60 MB)
+│   ├── net_flow_station.csv   # F2-03: flujo neto por estación
+│   ├── station_clusters.csv   # F2-04
+│   └── perf/                  # initial.csv y planes finales de Spark
 ├── docs/
 │   ├── hito1.md
 │   ├── informe.pdf            # Hito 3
@@ -132,10 +140,23 @@ citibike-project/
   364 por fechas fuera de enero y 0 duplicados.
 - **Calidad:** 1 881 587 `ride_id` únicos; duración entre 61 s y 86 373 s;
   timestamps entre 2024-01-01 00:00:03 y 2024-01-31 23:58:30 (hora de Nueva York).
-- **Métricas completas:** `results/quality.csv` (incluye tiempos, memoria,
-  tamaño y configuración de Spark).
-- **Estado:** F2-02 cerrada. Pendientes F2-03 (consultas y baseline), F2-04
-  (k-means/PCA), F2-05 (dashboard) y F2-06 (estructura y comando único final).
+- **IDs de estación (F2-03):** 92 pares con cero final se unificaron; las
+  estaciones pasan de 2 262 IDs a 2 170, sin conflictos de nombre/coordenadas.
+  Sin esta corrección, por ejemplo, `6948.1` tenía 2 873 salidas y 0 llegadas;
+  ya unificado tiene 5 289 salidas y 5 251 llegadas.
+- **Demanda (F2-03):** 605 547 filas estación × día × hora, con ventana
+  `day_hour_total`, cuota y ranking por día/hora; 1 881 587 salidas en total.
+  Horas punta: 17, 18, 16 y 8.
+- **Flujo neto (F2-03):** 2 170 estaciones, 1 881 587 llegadas y 1 881 587
+  salidas; la suma de flujo neto es 0. Se calcula con un `full outer join`.
+- **Rendimiento inicial (F2-03):** Spark tardó 6.58 s en demanda (58.5 MB de
+  shuffle) y 2.42 s en flujo neto; DuckDB 1.76 s y 0.10 s sobre el mismo
+  Parquet. Los checksums de filas y agregados coinciden.
+- **Métricas completas:** `results/quality.csv` y `results/perf/initial.csv`
+  (tiempos, memoria, particiones, shuffle y checksums). Planes finales en
+  `results/perf/plans/`.
+- **Estado:** F2-02 y F2-03 cerradas. Pendientes F2-04 (k-means/PCA), F2-05
+  (dashboard) y F2-06 (estructura y comando único final).
 
 ## Limitaciones
 
@@ -147,6 +168,12 @@ citibike-project/
   enero + primeros días de febrero) para tener margen.
 - El entorno es una laptop con 6.9 GB de RAM: se usa `local[2]` y driver de 2 GB.
   El rendimiento se mide, no se supone.
+- En enero DuckDB fue más rápido que Spark (1.76 s frente a 6.58 s en demanda).
+  Es esperable con 1.88 M de filas y una sola máquina; Spark se justifica por el
+  pipeline de 6 meses y la escala, no por este baseline. F3-02 medirá las
+  optimizaciones (poda, broadcast, AQE y shuffle).
+- `results/demand_station_hour.csv` ocupa ~60 MB y no se versiona; se regenera
+  con `python src/queries.py`. El dashboard deberá agregarlo antes de incrustarlo.
 - Plotly no está en la imagen `pgvd:2026`; se instalará en un venv local desde
   `dashboard/requirements.txt`, sin modificar paquetes del sistema.
 - Los datos crudos y los Parquet no se versionan; solo se publican scripts,
@@ -163,7 +190,7 @@ cambio, y puede explicar y modificar cualquier parte del código.
 - [x] Hito 1: propuesta cerrada en `docs/hito1.md`.
 - [x] F2-01: entorno Docker `pgvd:2026` validado.
 - [x] F2-02: Parquet limpio de enero y `results/quality.csv`.
-- [ ] F2-03: dos consultas Spark, baseline DuckDB y métricas iniciales.
+- [x] F2-03: dos consultas Spark, baseline DuckDB y métricas iniciales.
 - [ ] F2-04: k-means + PCA.
 - [ ] F2-05: dashboard Plotly.
 - [ ] F2-06: estructura final, comando único y commits.
