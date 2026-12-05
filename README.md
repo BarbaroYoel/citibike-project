@@ -76,6 +76,10 @@ MONTHS=all bash run.sh
 
 # Consultas F2-03: demanda, flujo neto y baseline DuckDB
 python src/queries.py --month 2024-01
+
+# Clustering F2-04: k-means, codo/silueta y PCA 2D
+python src/clustering.py --month 2024-01
+python src/clustering.py --month 2024-01 --k 5
 ```
 
 Desde el host, con el proyecto montado:
@@ -83,6 +87,7 @@ Desde el host, con el proyecto montado:
 ```bash
 docker run --rm -v "$PWD:/work" -w /work pgvd:2026 bash -lc 'MONTHS=202401 bash run.sh'
 docker run --rm -v "$PWD:/work" -w /work pgvd:2026 python src/queries.py --month 2024-01
+docker run --rm -v "$PWD:/work" -w /work pgvd:2026 python src/clustering.py --month 2024-01
 ```
 
 El comando único que ejecuta todo el pipeline se añadirá en F2-06.
@@ -123,8 +128,11 @@ citibike-project/
 │   ├── quality.csv            # F2-02: métricas de ingesta
 │   ├── demand_station_hour.csv # F2-03: generado, no versionado (~60 MB)
 │   ├── net_flow_station.csv   # F2-03: flujo neto por estación
-│   ├── station_clusters.csv   # F2-04
-│   └── perf/                  # initial.csv y planes finales de Spark
+│   ├── station_clusters.csv   # F2-04: estación, clúster, recomendación y PCA
+│   ├── cluster_profile.csv    # F2-04: perfil agregado por clúster
+│   ├── clustering_metrics.csv # F2-04: SSE y silueta para k = 3..10
+│   ├── clustering_pca.csv     # F2-04: varianza explicada por componente
+│   └── perf/                  # métricas de ingesta, consultas y clustering
 ├── docs/
 │   ├── hito1.md
 │   ├── informe.pdf            # Hito 3
@@ -152,16 +160,26 @@ citibike-project/
 - **Rendimiento inicial (F2-03):** Spark tardó 6.58 s en demanda (58.5 MB de
   shuffle) y 2.42 s en flujo neto; DuckDB 1.76 s y 0.10 s sobre el mismo
   Parquet. Los checksums de filas y agregados coinciden.
-- **Métricas completas:** `results/quality.csv` y `results/perf/initial.csv`
-  (tiempos, memoria, particiones, shuffle y checksums). Planes finales en
-  `results/perf/plans/`.
-- **Estado:** F2-02 y F2-03 cerradas. Pendientes F2-04 (k-means/PCA), F2-05
-  (dashboard) y F2-06 (estructura y comando único final).
+- **Clustering (F2-04):** 1 991 estaciones (99.78 % de las salidas) con 8
+  features estandarizadas; `k = 5` maximiza la silueta (0.3451) y separa un
+  clúster de 129 estaciones con déficit de −9.15 %. El codo está en `k = 7`,
+  pero su silueta cae a 0.2701. PCA 2D conserva el 51.46 % de la varianza
+  (PC1 31.94 %, PC2 19.52 %). Detalle en `results/station_clusters.csv`,
+  `results/cluster_profile.csv` y `results/perf/clustering.csv`.
+- **Métricas completas:** `results/quality.csv`, `results/perf/initial.csv` y
+  `results/perf/clustering.csv` (tiempos, memoria, particiones, shuffle,
+  cobertura y elección de `k`). Planes finales en `results/perf/plans/`.
+- **Estado:** F2-02, F2-03 y F2-04 cerradas. Pendientes F2-05 (dashboard) y
+  F2-06 (estructura y comando único final).
 
 ## Limitaciones
 
 - Enero es un mes de invierno y no representa por sí solo la estacionalidad del
   periodo; el Hito 3 procesa los 6 meses.
+- El clustering se entrenó con enero (`k = 5`, silueta 0.3451); la estabilidad
+  de los clústeres entre meses se validará en F3-01.3. El codo (`k = 7`) y la
+  silueta no coinciden, así que se prioriza la silueta y se documenta el
+  desacuerdo.
 - El Parquet limpio de enero es **10.0045 %** del total de viajes
   (1 881 587 / 18 807 481), justo en el límite inferior del 10–20 % del Hito 2.
   Antes de cerrar el Hito 2 conviene ampliar el subconjunto a ~12 % (por ejemplo,
@@ -191,7 +209,7 @@ cambio, y puede explicar y modificar cualquier parte del código.
 - [x] F2-01: entorno Docker `pgvd:2026` validado.
 - [x] F2-02: Parquet limpio de enero y `results/quality.csv`.
 - [x] F2-03: dos consultas Spark, baseline DuckDB y métricas iniciales.
-- [ ] F2-04: k-means + PCA.
+- [x] F2-04: k-means + PCA y `results/station_clusters.csv`.
 - [ ] F2-05: dashboard Plotly.
 - [ ] F2-06: estructura final, comando único y commits.
 - [ ] Hito 3: pipeline de 6 meses, optimización, informe y defensa.

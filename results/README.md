@@ -8,19 +8,29 @@ archivos de aquí, nunca los CSV crudos.
 | `quality.csv` | Filas crudas/limpias, descartes y métricas de ingesta | ✅ F2-02 |
 | `demand_station_hour.csv` | Demanda por estación, hora y día (605 547 filas, ~60 MB) | ✅ F2-03 |
 | `net_flow_station.csv` | Flujo neto por estación (2 170 filas) | ✅ F2-03 |
-| `station_clusters.csv` | Clústeres de estaciones y recomendación | ⬜ F2-04 |
+| `station_clusters.csv` | Estación, features, clúster, etiqueta, recomendación y PCA 2D (1 991 filas) | ✅ F2-04 |
+| `cluster_profile.csv` | Perfil agregado de cada clúster y recomendación de rebalanceo | ✅ F2-04 |
+| `clustering_metrics.csv` | SSE (codo) y silueta para `k = 3..10` | ✅ F2-04 |
+| `clustering_pca.csv` | Varianza explicada por cada componente PCA | ✅ F2-04 |
 | `perf/initial.csv` | Tiempos, memoria, particiones y shuffle de Spark y DuckDB | ✅ F2-03 |
+| `perf/clustering.csv` | Tiempo, memoria, cobertura y elección de `k` del clustering | ✅ F2-04 |
 | `perf/plans/` | Planes finales de Spark (AQE) para demanda y flujo neto | ✅ F2-03 |
 
 Notas:
 
 - `demand_station_hour.csv` supera los 50 MB y se genera localmente; no se
   versiona (ver `.gitignore`). Se puede reproducir con `python src/queries.py`.
-- `net_flow_station.csv`, `perf/initial.csv` y los planes sí se versionan porque
-  son pequeños y sirven como evidencia.
+- `net_flow_station.csv`, `perf/initial.csv`, los planes y las salidas de
+  clustering sí se versionan porque son pequeños y sirven como evidencia.
 - Los checksums de Spark y DuckDB coinciden: demanda 605 547 filas y
   1 881 587 salidas; flujo neto 2 170 estaciones con 1 881 587 salidas,
   1 881 587 llegadas y suma de flujo neto 0.
+- **Clustering (F2-04):** se conservan 1 991 de 2 170 estaciones (viajes totales
+  ≥ 100), que cubren el 99.78 % de las salidas de enero. `k = 5` maximiza la
+  silueta (0.3451); el codo de la SSE queda en `k = 7`, pero ahí la silueta baja
+  a 0.2701. PCA 2D conserva el 51.46 % de la varianza (PC1 31.94 %, PC2 19.52 %).
+  El clúster 2 (129 estaciones) es el único con déficit marcado: flujo neto
+  −9.15 % y todas sus estaciones con más salidas que llegadas.
 
 Los Parquet limpios y los CSV extraídos son datos locales de trabajo y no se
 versionan.
