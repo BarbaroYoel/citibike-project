@@ -1,0 +1,3 @@
+# Dependencias del dashboard.
+# No se instalan en el sistema: el comando del README crea un venv local.
+plotly==5.24.1

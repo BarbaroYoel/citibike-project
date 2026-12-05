@@ -70,6 +70,16 @@ Plan de 4 semanas (≈10–12 h/semana), alineado con los hitos:
 | 3 | Feb–jun; pipeline completo; k-means/PCA | Hito 2/3 |
 | 4 | Optimización; dashboard final; informe/defensa | Hito 3 + defensa |
 
+## Nota de verificación (2026-12-05)
+
+Al generar el primer Parquet se verificaron los conteos leyendo los CSV fila a fila, en lugar de usar `wc -l`. Correcciones:
+
+- **Enero:** 1 888 085 filas brutas (no 1 888 086), 1 881 587 limpias y **6 498 descartadas (0.3442 %)**, no 6 499. El conteo limpio de la prueba anterior coincide.
+- **Total de 6 meses:** **18 807 481 viajes** (no 18 807 497). La diferencia aparece porque hay 2–5 CSV por ZIP y el conteo anterior restó una sola cabecera por mes; ahora se resta una cabecera por archivo.
+- **Parquet de enero:** **74.1 MB** en 1 archivo con `TIMESTAMP_MILLIS` y Snappy (la estimación previa era ~97 MB). La proyección de los 6 meses sigue por debajo de 1 GB.
+- **Porcentaje de enero:** 10.0390 % bruto y 10.0045 % limpio sobre el total corregido; el 10.04 % se mantiene a dos decimales.
+- **Timestamps:** se escriben como `TIMESTAMP_MILLIS` (UTC explícito). DuckDB los lee como `TIMESTAMP WITH TIME ZONE`; para el baseline hay que fijar `TimeZone='America/New_York'`.
+
 ## 9. Referencias
 
 [1] Lyft Bikes and Scooters, “Citi Bike Trip Data,” 2024. <https://s3.amazonaws.com/tripdata/index.html>.
