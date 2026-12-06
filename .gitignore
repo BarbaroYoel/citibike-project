@@ -22,3 +22,6 @@ venv/
 
 # Memoria local del agente (no versionar)
 .agent-memory/
+
+# Material del curso (no se publica)
+docs/*.pdf
