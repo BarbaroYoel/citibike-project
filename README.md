@@ -63,43 +63,55 @@ Dashboard HTML interactivo (dashboard/index.html)
 ## Instalación y ejecución
 
 **Requisitos:** Docker, imagen `pgvd:2026`, ~4 GB de RAM libre y ~5 GB de disco.
-El host usa Python 3.14, incompatible con PySpark 3.5.1; todo se ejecuta dentro
-de la imagen del curso.
+El host usa Python 3.14, incompatible con PySpark 3.5.1; las etapas Spark corren
+dentro de la imagen del curso y el dashboard se genera en el host con un venv
+local.
 
-**Comandos dentro de la imagen del curso:**
+**Preparar el dashboard (una sola vez):**
 
 ```bash
-# Ingesta: CSV → Parquet limpio
-MONTHS=202401 bash run.sh
-MONTHS=202401,202402 bash run.sh
-MONTHS=all bash run.sh
-
-# Consultas F2-03: demanda, flujo neto y baseline DuckDB
-python src/queries.py --month 2024-01
-
-# Clustering F2-04: k-means, codo/silueta y PCA 2D
-python src/clustering.py --month 2024-01
-python src/clustering.py --month 2024-01 --k 5
-
-# Dashboard F2-05: venv local (solo en el host) y HTML autocontenido
 python3 -m venv dashboard/.venv
 dashboard/.venv/bin/pip install -r dashboard/requirements.txt
-dashboard/.venv/bin/python dashboard/build.py --month 2024-01
+```
+
+**Comando único (desde el host):**
+
+```bash
+bash run.sh
+```
+
+Ejecuta en orden: ingesta de enero → consultas Spark + baseline DuckDB →
+clustering + PCA → dashboard HTML. Los resultados quedan en `results/` y el
+HTML en `dashboard/index.html`.
+
+Variables útiles:
+
+```bash
+MONTHS=202401 bash run.sh                # mes de ingesta (por defecto)
+MONTH=2024-01 bash run.sh                # mes ISO para consultas/clustering/dashboard
+STAGES=ingest bash run.sh                # solo una etapa
+STAGES=queries,clustering bash run.sh    # sin ingesta ni dashboard
+STAGES=dashboard bash run.sh             # solo regenerar el HTML
+DRY_RUN=1 bash run.sh                    # imprime los comandos sin ejecutarlos
+```
+
+**Dentro del contenedor** (sin Docker anidado; omite el dashboard):
+
+```bash
+docker run --rm -v "$PWD:/work" -w /work pgvd:2026 \
+  bash -lc 'MONTHS=202401 STAGES=ingest,queries,clustering bash run.sh'
+```
+
+Las etapas Spark también se pueden ejecutar por separado dentro de la imagen:
+
+```bash
+python src/queries.py --month 2024-01
+python src/clustering.py --month 2024-01 --k 5
 ```
 
 El venv del dashboard se crea en `dashboard/.venv` y no modifica los paquetes
-del sistema. El HTML resultante se abre directamente en el navegador y
-funciona sin red: Plotly va embebido y no se cargan CDN, fuentes ni teselas.
-
-Desde el host, con el proyecto montado:
-
-```bash
-docker run --rm -v "$PWD:/work" -w /work pgvd:2026 bash -lc 'MONTHS=202401 bash run.sh'
-docker run --rm -v "$PWD:/work" -w /work pgvd:2026 python src/queries.py --month 2024-01
-docker run --rm -v "$PWD:/work" -w /work pgvd:2026 python src/clustering.py --month 2024-01
-```
-
-El comando único que ejecuta todo el pipeline se añadirá en F2-06.
+del sistema. El HTML se abre directamente y funciona sin red: Plotly va
+embebido y no se cargan CDN, fuentes ni teselas.
 
 **Descarga de datos:**
 
@@ -118,7 +130,7 @@ Cada rango completado queda registrado en un manifest.
 citibike-project/
 ├── README.md
 ├── requirements.txt
-├── run.sh                     # comando único (fase actual: ingesta)
+├── run.sh                     # comando único del pipeline del Hito 2
 ├── data/
 │   ├── download.sh            # descarga reanudable
 │   ├── download_range.py      # descarga paralela por rangos
