@@ -59,7 +59,8 @@ Dashboard HTML interactivo (dashboard/index.html)
 ```
 
 Los experimentos de optimización de F3-02 (`src/experiments.py`) se ejecutan
-aparte y escriben en `results/perf/`; no alimentan el dashboard.
+aparte y escriben en `results/perf/`; alimentan la vista de rendimiento del
+dashboard final.
 
 - Spark es el motor principal; DuckDB se usa solo como baseline de comparación.
 - El Parquet se particiona por mes (`start_month`) y se compacta a uno o dos
@@ -105,9 +106,16 @@ STAGES=experiments bash run.sh           # experimentos de optimización F3-02
 EXPERIMENTS_ONLY=aqe STAGES=experiments bash run.sh   # solo la rejilla AQE
 STAGES=ingest bash run.sh                # solo una etapa
 STAGES=queries,clustering bash run.sh    # sin ingesta ni dashboard
-STAGES=dashboard bash run.sh             # solo regenerar el HTML
+MONTH=all STAGES=dashboard bash run.sh   # dashboard final del semestre
+MONTH=2024-03 STAGES=dashboard bash run.sh  # dashboard con marzo seleccionado
+STAGES=dashboard bash run.sh             # regenerar el HTML con la corrida raíz
 DRY_RUN=1 bash run.sh                    # imprime los comandos sin ejecutarlos
 ```
+
+El dashboard siempre lee la corrida final de `results/` y los cortes mensuales
+de `results/months/`. `MONTH` elige el periodo inicial del selector: `all` abre
+el semestre y un mes concreto abre ese mes. El selector permite cambiar después
+entre el semestre y los seis meses.
 
 Las corridas mensuales se guardan en `results/months/AAAA-MM/` y la final del
 semestre en `results/`. Para reproducir la comparación de estabilidad:
@@ -172,9 +180,10 @@ citibike-project/
 │   └── experiments.py         # F3-02: CSV/Parquet, poda, broadcast y AQE
 ├── notebooks/                 # exploración auxiliar, no pipeline
 ├── dashboard/
-│   ├── build.py               # F2-05: lee results/ y genera HTML
-│   ├── index.html             # dashboard autocontenido generado (5.26 MB)
+│   ├── build.py               # F3-03: lee results/ y genera el HTML final
+│   ├── index.html             # dashboard autocontenido (5.75 MB)
 │   ├── requirements.txt       # Plotly, instalado en venv local
+│   ├── fonts/                 # Outfit, DM Sans y JetBrains Mono embebidas
 │   └── .venv/                 # entorno local, no versionado
 ├── results/
 │   ├── quality.csv            # F3-01.1: métricas de ingesta
@@ -197,8 +206,9 @@ citibike-project/
 │       └── ui/                # capturas HTML/PNG de la Spark UI
 ├── docs/
 │   ├── hito1.md
-│   ├── informe.pdf            # Hito 3
-│   └── defensa.pdf            # Hito 3
+│   ├── dashboard-final.png    # captura de la vista del semestre
+│   ├── informe.pdf            # Hito 3 (pendiente)
+│   └── defensa.pdf            # Hito 3 (pendiente)
 └── .agent-memory/             # memoria local, no versionada
 ```
 
@@ -242,10 +252,12 @@ citibike-project/
 - **Estabilidad (F3-01.3):** seis corridas mensuales con `k = 6`. El ARI frente
   a la corrida final va de 0.318 (enero) a 0.600 (abril), media 0.521. El clúster
   de déficit se aísla en enero, febrero y junio, pero en marzo–mayo `k-means` lo
-  diluye; a nivel de estación, 98 de las 104 estaciones del déficit final están
-  en déficit al menos 3 meses, 28 los 6 meses, con persistencia media 75.8 % y
-  mediana 83.3 %. Junio baja a 50 % por estacionalidad. Detalle en
-  `results/clustering_stability.csv` y `results/cluster_persistence.csv`.
+  diluye. A nivel de estación, 96 de las 104 estaciones del déficit final pasan
+  al menos 3 meses calendario en déficit y 25 pasan los 6; si se mira la
+  proporción de meses activos, 98 pasan al menos la mitad y 28 todos sus meses
+  activos. Persistencia media por estación 75.8 % y mediana 83.3 %; junio baja
+  a 50 % por estacionalidad. Detalle en `results/clustering_stability.csv` y
+  `results/cluster_persistence.csv`.
 - **Optimización (F3-02):** en el experimento controlado de flujo neto sobre
   los 18 753 050 viajes, Parquet tarda 1.825 s frente a 45.241 s del CSV crudo
   (24.8×) y lee 109.87 MB frente a 7 019.77 MB (64×). La poda por `start_month` baja de
@@ -255,19 +267,25 @@ citibike-project/
   activo reduce las particiones de salida (4 frente a 16) y el peak execution
   memory (976 frente a 1 280 MB) con un tiempo similar; 64 particiones solo
   mejora ~3.8 % el shuffle. Detalle en `results/perf/experiments.md`.
-- **Dashboard (F2-05, regenerado con F3-01.3):** `dashboard/index.html`
-  autocontenido (5.26 MB) con cuatro vistas: mapa de 1 991 estaciones coloreado
-  por 6 clústeres, heatmap día × hora (31 × 24) con selector por clúster, top 12
-  de salidas y extremos de flujo neto, y rendimiento Spark/DuckDB con la curva
-  silueta/SSE. Lee solo `results/`; verificado sin red en Chrome headless. El
-  mapa usa lat/lng reales sin teselas externas.
+- **Dashboard final (F3-03):** `dashboard/index.html` autocontenido (5.75 MB)
+  con datos del semestre y selector de periodo (semestre + 6 meses). Cuatro
+  vistas interactivas: mapa de 2 161 estaciones coloreado por 6 clústeres,
+  demanda por mes/día y hora con filtro por clúster, top 12 de salidas y
+  extremos de flujo neto, y rendimiento/estabilidad con tiempos Spark/DuckDB,
+  particiones, shuffle, 56 mediciones de optimización, ARI mensual y
+  persistencia del déficit. Al elegir un mes, el mapa, el heatmap, el top y los
+  KPIs usan la actividad de ese mes; la agrupación mostrada es siempre la final
+  del semestre. Fuentes Outfit, DM Sans y JetBrains Mono embebidas, sin CDN ni
+  teselas. Verificado sin red en Chrome headless con 25 comprobaciones y
+  capturado en `docs/dashboard-final.png`.
 - **Métricas completas:** `results/quality.csv`, `results/perf/initial.csv`,
   `results/perf/clustering.csv` y `results/perf/experiments.csv` (tiempos,
   memoria, particiones, shuffle, cobertura, elección de `k` y optimización).
   Planes finales en `results/perf/plans/`; capturas de la Spark UI en
   `results/perf/ui/`.
-- **Estado:** F3-01.1–.3 y F3-02 cerradas. Pendientes F3-03 (dashboard final),
-  F3-04 (informe), F3-05 (defensa) y F3-06 (reproducibilidad).
+- **Estado:** F3-01.1–.3, F3-02 y F3-03 cerradas. Pendientes F3-04 (informe),
+  F3-05 (defensa) y F3-06 (reproducibilidad); F2-06.3 sigue en pausa por la
+  publicación del repositorio.
 
 ## Limitaciones
 
@@ -277,7 +295,9 @@ citibike-project/
   (`k = 3`, 0.3511) solo separa demanda y pierde el déficit; `k = 5` (0.3003)
   tampoco lo conserva, y `k = 6` (0.3101) es el menor que lo aísla. La
   estabilidad es parcial: el clúster de déficit no se aísla en marzo–mayo,
-  aunque 98 de las 104 estaciones siguen en déficit individual al menos 3 meses.
+  aunque 96 de las 104 estaciones siguen en déficit individual al menos 3 meses
+  calendario y 25 los 6; por proporción de meses activos, 98 pasan al menos la
+  mitad y 28 todos sus meses activos.
 - El Parquet limpio de enero es **10.0045 %** del total de viajes
   (1 881 587 / 18 807 481), justo en el límite inferior del 10–20 % del Hito 2.
   Se decidió (2026-12-05) entregar el prototipo solo con enero y documentar el
@@ -322,7 +342,7 @@ cambio, y puede explicar y modificar cualquier parte del código.
 - [x] F3-01.2: demanda, flujo neto y matriz OD de los 6 meses.
 - [x] F3-01.3: clustering final del semestre y estabilidad mensual.
 - [x] F3-02: experimentos de CSV/Parquet, poda, broadcast, AQE y shuffle.
-- [ ] F3-03: dashboard final con datos del semestre.
+- [x] F3-03: dashboard final del semestre con selector de mes, rendimiento y estabilidad.
 - [ ] F3-04: informe final en PDF.
 - [ ] F3-05: defensa individual y demo.
 - [ ] F3-06: reproducibilidad desde un clon limpio.

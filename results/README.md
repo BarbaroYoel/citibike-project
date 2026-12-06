@@ -64,8 +64,10 @@ flujo neto y OD de enero. Los archivos grandes (`demand_station_hour.csv` y
   abril). La silueta mensual con `k = 6` va de 0.2677 a 0.3046. El clúster de
   déficit se aísla en enero, febrero y junio; en marzo–mayo k-means lo diluye.
   A nivel de estación, las 104 estaciones del déficit final tienen persistencia
-  media 75.8 % y mediana 83.3 %; 98 están en déficit al menos 3 meses y 28 los
-  6 meses. Junio baja a 50 %, coherente con la estacionalidad.
+  media por estación 75.8 % y mediana 83.3 %; 96 pasan al menos 3 meses calendario en déficit
+  y 25 pasan los 6. Por proporción de meses activos, 98 pasan al menos la mitad
+  y 28 todos sus meses activos. Junio baja a 50 %, coherente con la
+  estacionalidad.
 - **Cobertura del perfil:** las estaciones conservadas suman 18 749 249 salidas
   y 18 747 290 llegadas; el 0.02 % restante son estaciones de baja actividad o
   sin salidas, excluidas del clustering.
@@ -92,14 +94,18 @@ no por una mejora grande de tiempo. Se mantiene `spark.sql.shuffle.partitions=16
 ## Consumo por el dashboard
 
 `dashboard/build.py` lee solo estos archivos y genera `dashboard/index.html`
-autocontenido (Plotly embebido, sin CDN ni peticiones de red):
+autocontenido (Plotly y fuentes embebidos, sin CDN ni peticiones de red). La
+corrida final de la raíz aporta los datos del semestre; `months/AAAA-MM/` aporta
+la silueta y las estaciones clusterizadas de cada mes.
 
 | Vista | Archivos |
 |---|---|
-| Mapa de clústeres y tarjetas | `station_clusters.csv`, `cluster_profile.csv` |
-| Heatmap día × hora | `demand_station_hour.csv` (agregado a 31 × 24 antes de incrustar) |
+| KPIs, viajes por mes y ficha del periodo | `quality.csv` |
+| Mapa de clústeres y tarjetas | `station_clusters.csv`, `cluster_profile.csv`, `demand_station_hour.csv`, `net_flow_station.csv` |
+| Demanda por mes/día y hora | `demand_station_hour.csv` (agregado en memoria; nunca se incrustan las filas) |
 | Top de estaciones | `demand_station_hour.csv`, `net_flow_station.csv` |
-| Rendimiento y elección de k | `quality.csv`, `perf/initial.csv`, `perf/clustering.csv`, `clustering_metrics.csv`, `clustering_pca.csv` |
+| Rendimiento y optimización | `perf/initial.csv`, `perf/clustering.csv`, `perf/experiments.csv` |
+| Estabilidad y elección de k | `clustering_stability.csv`, `cluster_persistence.csv`, `clustering_metrics.csv`, `clustering_pca.csv`, `months/AAAA-MM/clustering_metrics.csv` |
 
 Comandos:
 
@@ -119,13 +125,19 @@ STAGES=stability bash run.sh
 STAGES=experiments bash run.sh
 EXPERIMENTS_ONLY=aqe STAGES=experiments bash run.sh
 
-# Dashboard de enero (prueba de regresión)
-MONTH=2024-01 STAGES=dashboard bash run.sh
+# Dashboard final del semestre (5.75 MB, 12 figuras)
+MONTH=all STAGES=dashboard bash run.sh
+
+# Dashboard con un mes seleccionado inicialmente
+MONTH=2024-03 STAGES=dashboard bash run.sh
 ```
 
-Verificado el 2026-12-06: `dashboard/index.html` de 5.26 MB con 1 881 587
-salidas, 1 991 estaciones y 6 clústeres; sin etiquetas `<script src>` ni
-`url(http...)`; Chrome headless renderizó las figuras con el DNS bloqueado.
+Verificado el 2026-12-06: `dashboard/index.html` de 5.75 MB con 18 753 050
+salidas, 2 161 estaciones, 6 clústeres, selector de 7 periodos y 12 figuras.
+Sin `<script src>`, `<link>` ni `url(http...)`; las fuentes Outfit, DM Sans y
+JetBrains Mono se cargan desde `data:`. Playwright verificó 25 comprobaciones
+(semestre, marzo, filtro C3, móvil, fuentes y cero peticiones externas) y la
+captura está en `docs/dashboard-final.png`.
 
 Los Parquet limpios y los CSV crudos son datos locales de trabajo y no se
 versionan.

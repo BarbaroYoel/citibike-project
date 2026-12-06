@@ -11,8 +11,9 @@
 #
 # Variables:
 #   MONTHS   meses para la ingesta: 202401, 202401,202402 o all (def. 202401)
-#   MONTH    mes ISO (AAAA-MM) o all para consultas/clustering; el dashboard
-#            sigue necesitando un mes concreto (def. se deriva de MONTHS)
+#   MONTH    mes ISO (AAAA-MM) o all para consultas/clustering; en el dashboard
+#            all abre el semestre y un mes concreto solo cambia la selección
+#            inicial (def. se deriva de MONTHS)
 #   RESULTS_DIR  raíz de resultados (def. results); las corridas de un mes
 #            escriben en results/months/AAAA-MM/ y la corrida all en la raíz
 #   STAGES   etapas separadas por comas (def. ingest,queries,clustering,dashboard);
@@ -47,11 +48,6 @@ done
 if [[ -z "${MONTH:-}" && "$needs_month" -eq 1 ]]; then
   first="${MONTHS%%,*}"
   if [[ "$first" == "all" || "$MONTHS" == *,* ]]; then
-    if has_stage dashboard; then
-      echo "ERROR: define MONTH=AAAA-MM cuando MONTHS contiene varios meses o 'all'." >&2
-      echo "       El dashboard procesa un mes a la vez; consultas y clustering aceptan MONTH=all." >&2
-      exit 1
-    fi
     MONTH="all"
   else
     MONTH="${first:0:4}-${first:4:2}"
@@ -61,11 +57,6 @@ fi
 if [[ -n "${MONTH:-}" ]]; then
   if [[ "$MONTH" != "all" && ! "$MONTH" =~ ^[0-9]{4}-[0-9]{2}$ ]]; then
     echo "ERROR: MONTH debe ser AAAA-MM o 'all' (recibido: $MONTH)." >&2
-    exit 1
-  fi
-  if [[ "$MONTH" == "all" ]] && has_stage dashboard; then
-    echo "ERROR: el dashboard todavía procesa un mes a la vez; usa MONTH=AAAA-MM." >&2
-    echo "       La vista multi-mes se implementará en F3-03." >&2
     exit 1
   fi
 fi
@@ -136,13 +127,13 @@ if has_stage dashboard; then
   if inside_container; then
     echo "AVISO: el dashboard se omite dentro del contenedor; ejecútalo en el host con STAGES=dashboard bash run.sh." >&2
   elif [[ "$DRY_RUN" == "1" ]]; then
-    echo "$VENV_PYTHON dashboard/build.py --month $MONTH --results $QUERY_RESULTS_DIR --quality $RESULTS_DIR/quality.csv"
+    echo "$VENV_PYTHON dashboard/build.py --month $MONTH --results $RESULTS_DIR --quality $RESULTS_DIR/quality.csv"
   elif [[ ! -x "$VENV_PYTHON" ]]; then
     echo "ERROR: falta $VENV_PYTHON." >&2
     echo "Créalo con: python3 -m venv dashboard/.venv && dashboard/.venv/bin/pip install -r dashboard/requirements.txt" >&2
     exit 1
   else
-    "$VENV_PYTHON" dashboard/build.py --month "$MONTH" --results "$QUERY_RESULTS_DIR" --quality "$RESULTS_DIR/quality.csv"
+    "$VENV_PYTHON" dashboard/build.py --month "$MONTH" --results "$RESULTS_DIR" --quality "$RESULTS_DIR/quality.csv"
   fi
 fi
 
