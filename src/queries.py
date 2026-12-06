@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""F2-03: dos consultas Spark, baseline DuckDB y métricas iniciales.
+"""F3-01.2: consultas Spark, baseline DuckDB y agregados de demanda, flujo y OD.
 
 Consulta 1 — demanda por estación, día y hora:
     agrupa los viajes por estación de salida, fecha y hora local de Nueva York
@@ -9,6 +9,9 @@ Consulta 2 — flujo neto por estación:
     calcula salidas y llegadas por estación y las une con un ``full outer join``
     para obtener ``net_flow = arrivals - departures``.
 
+Consulta 3 — matriz origen–destino:
+    agrupa los viajes por mes, estación de salida y estación de llegada.
+
 Spark es el motor principal. DuckDB ejecuta las mismas consultas lógicas sobre
 el mismo Parquet en un subproceso aparte para que la medición de memoria no se
 contamine con la JVM de Spark.
@@ -16,8 +19,9 @@ contamine con la JVM de Spark.
 Salidas:
     results/demand_station_hour.csv
     results/net_flow_station.csv
+    results/od_matrix.csv
     results/perf/initial.csv
-    results/perf/plans/{demand,net_flow}_spark.txt
+    results/perf/plans/{demand,net_flow,od_matrix}_spark.txt
 
 Uso:
     python src/queries.py
@@ -49,12 +53,13 @@ DEFAULT_INPUT_DIR = PROJECT_ROOT / "data" / "parquet" / "trips"
 DEFAULT_RESULTS_DIR = PROJECT_ROOT / "results"
 
 TIMEZONE = "America/New_York"
-JOB_PREFIX = "F2-03"
+JOB_PREFIX = "F3-01"
 MIB = 1024 * 1024
 
 CHECKSUM_COLUMNS = {
     "demand": ("departures", "day_hour_total"),
     "net_flow": ("departures", "arrivals", "net_flow"),
+    "od_matrix": ("trips",),
 }
 
 PERF_FIELDS = [
@@ -86,6 +91,7 @@ PERF_FIELDS = [
     "check_day_hour_total",
     "check_arrivals",
     "check_net_flow",
+    "check_trips",
     "checksum_match",
     "notes",
 ]
@@ -399,6 +405,44 @@ def build_net_flow(trips: "DataFrame") -> "DataFrame":
     )
 
 
+def build_od(trips: "DataFrame") -> "DataFrame":
+    """Matriz origen–destino por mes y par de estaciones."""
+    from pyspark.sql import functions as F
+
+    base = trips.select(
+        F.col("start_month").alias("month"),
+        F.coalesce(
+            F.col("start_station_id"), F.col("start_station_name")
+        ).alias("start_key"),
+        F.col("start_station_id").alias("start_station_id"),
+        F.col("start_station_name").alias("start_station_name"),
+        F.coalesce(
+            F.col("end_station_id"), F.col("end_station_name")
+        ).alias("end_key"),
+        F.col("end_station_id").alias("end_station_id"),
+        F.col("end_station_name").alias("end_station_name"),
+    )
+    grouped = base.groupBy("month", "start_key", "end_key").agg(
+        F.first("start_station_id", ignorenulls=True).alias("start_station_id"),
+        F.first("start_station_name", ignorenulls=True).alias(
+            "start_station_name"
+        ),
+        F.first("end_station_id", ignorenulls=True).alias("end_station_id"),
+        F.first("end_station_name", ignorenulls=True).alias(
+            "end_station_name"
+        ),
+        F.count("*").alias("trips"),
+    )
+    return grouped.select(
+        "month",
+        "start_station_id",
+        "start_station_name",
+        "end_station_id",
+        "end_station_name",
+        "trips",
+    )
+
+
 def count_csv_rows(path: Path) -> int:
     with path.open("rb") as handle:
         return max(sum(1 for _ in handle) - 1, 0)
@@ -613,6 +657,7 @@ def run_spark_pipeline(
         input_partitions = trips.rdd.getNumPartitions()
         demand = build_demand(trips)
         net_flow = build_net_flow(trips)
+        od_matrix = build_od(trips)
         runs.append(
             write_single_csv(
                 spark,
@@ -627,6 +672,14 @@ def run_spark_pipeline(
                 net_flow,
                 "net_flow",
                 args.results_dir / "net_flow_station.csv",
+            )
+        )
+        runs.append(
+            write_single_csv(
+                spark,
+                od_matrix,
+                "od_matrix",
+                args.results_dir / "od_matrix.csv",
             )
         )
     finally:
@@ -742,6 +795,31 @@ FROM grouped
 """.strip()
 
 
+def od_matrix_sql(glob: str) -> str:
+    return f"""
+WITH base AS (
+    SELECT
+        start_month AS month,
+        COALESCE(start_station_id, start_station_name) AS start_key,
+        start_station_id,
+        start_station_name,
+        COALESCE(end_station_id, end_station_name) AS end_key,
+        end_station_id,
+        end_station_name
+    FROM read_parquet('{glob}')
+)
+SELECT
+    month,
+    any_value(start_station_id) AS start_station_id,
+    any_value(start_station_name) AS start_station_name,
+    any_value(end_station_id) AS end_station_id,
+    any_value(end_station_name) AS end_station_name,
+    count(*) AS trips
+FROM base
+GROUP BY month, start_key, end_key
+""".strip()
+
+
 def duckdb_checksums(con, table: str, label: str) -> tuple[int, ...]:
     columns = CHECKSUM_COLUMNS[label]
     sums = ", ".join(f"coalesce(sum({column}), 0)" for column in columns)
@@ -771,8 +849,9 @@ def run_duckdb_baseline(args: argparse.Namespace) -> list[dict]:
     for label, sql in (
         ("demand", demand_sql(glob)),
         ("net_flow", net_flow_sql(glob)),
+        ("od_matrix", od_matrix_sql(glob)),
     ):
-        table = f"f2_03_{label}"
+        table = f"f3_01_{label}"
         tmp_dir = Path(tempfile.mkdtemp(prefix=f"citibike-{label}-"))
         tmp_path = tmp_dir / f"{label}.csv"
         sampler = PeakSampler(self_rss_mb)
@@ -898,7 +977,9 @@ def build_perf_rows(
         spark_checks = checks[label][0]
         checksum_values = {
             "check_rows": spark_checks[0],
-            "check_departures": spark_checks[1],
+            "check_departures": (
+                spark_checks[1] if label in ("demand", "net_flow") else ""
+            ),
             "check_day_hour_total": (
                 spark_checks[2] if label == "demand" else ""
             ),
@@ -908,7 +989,11 @@ def build_perf_rows(
             "check_net_flow": (
                 spark_checks[3] if label == "net_flow" else ""
             ),
+            "check_trips": (
+                spark_checks[1] if label == "od_matrix" else ""
+            ),
         }
+        plan_path = args.results_dir / "perf" / "plans" / f"{label}_spark.txt"
         rows.append(
             {
                 "run_at_utc": run_at,
@@ -948,7 +1033,7 @@ def build_perf_rows(
                 "checksum_match": str(checks[label][2]).lower(),
                 "notes": (
                     "Motor principal; CSV y plan final en "
-                    f"results/perf/plans/{label}_spark.txt"
+                    f"{relative_path(plan_path)}"
                 ),
             }
         )
@@ -957,7 +1042,11 @@ def build_perf_rows(
         label = run["label"]
         checksum_values = {
             "check_rows": run["checksums"][0],
-            "check_departures": run["checksums"][1],
+            "check_departures": (
+                run["checksums"][1]
+                if label in ("demand", "net_flow")
+                else ""
+            ),
             "check_day_hour_total": (
                 run["checksums"][2] if label == "demand" else ""
             ),
@@ -966,6 +1055,9 @@ def build_perf_rows(
             ),
             "check_net_flow": (
                 run["checksums"][3] if label == "net_flow" else ""
+            ),
+            "check_trips": (
+                run["checksums"][1] if label == "od_matrix" else ""
             ),
         }
         rows.append(
@@ -1035,7 +1127,7 @@ def main(argv: list[str] | None = None) -> int:
     spark_by_label = {run["label"]: run for run in spark_runs}
     duck_by_label = {run["label"]: run for run in duck_runs}
     checks: dict[str, tuple[tuple[int, ...], tuple[int, ...], bool]] = {}
-    for label in ("demand", "net_flow"):
+    for label in ("demand", "net_flow", "od_matrix"):
         spark_checks = csv_checksums(
             spark_by_label[label]["output_path"], label
         )

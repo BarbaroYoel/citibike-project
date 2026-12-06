@@ -232,8 +232,8 @@ def load_net_flow(results_dir: Path, month: str | None) -> list[dict]:
     return rows
 
 
-def load_quality(results_dir: Path, month: str | None) -> dict:
-    rows = read_csv(results_dir / "quality.csv")
+def load_quality(quality_path: Path, month: str | None) -> dict:
+    rows = read_csv(quality_path)
     if month:
         wanted = month.replace("-", "")
         for row in rows:
@@ -1042,6 +1042,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--results", type=Path, default=DEFAULT_RESULTS_DIR, help="Directorio de resultados.")
     parser.add_argument("--out", type=Path, default=DEFAULT_OUTPUT, help="Ruta del HTML de salida.")
     parser.add_argument("--month", default=None, help="Mes a mostrar, por ejemplo 2024-01. Por defecto, todo results/.")
+    parser.add_argument("--quality", type=Path, default=None, help="CSV de calidad; por defecto <results>/quality.csv.")
     return parser.parse_args()
 
 
@@ -1049,13 +1050,16 @@ def main() -> None:
     args = parse_args()
     results_dir: Path = args.results.resolve()
     output: Path = args.out.resolve()
+    quality_path: Path = (
+        args.quality.resolve() if args.quality else results_dir / "quality.csv"
+    )
 
     profiles = load_cluster_profiles(results_dir)
     stations = load_stations(results_dir, args.month)
     station_to_cluster = {station["station_id"]: station["cluster"] for station in stations}
     demand = load_demand(results_dir, args.month, station_to_cluster)
     net_flow = load_net_flow(results_dir, args.month)
-    quality = load_quality(results_dir, args.month)
+    quality = load_quality(quality_path, args.month)
     perf_rows = load_perf(results_dir)
     clustering_perf = load_clustering_perf(results_dir, args.month)
     metrics = load_clustering_metrics(results_dir)
