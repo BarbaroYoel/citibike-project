@@ -32,5 +32,27 @@ Notas:
   El clúster 2 (129 estaciones) es el único con déficit marcado: flujo neto
   −9.15 % y todas sus estaciones con más salidas que llegadas.
 
+## Consumo por el dashboard (F2-05)
+
+`dashboard/build.py` lee solo estos archivos y genera `dashboard/index.html`
+autocontenido (Plotly embebido, sin CDN ni peticiones de red):
+
+| Vista | Archivos |
+|---|---|
+| Mapa de clústeres y tarjetas | `station_clusters.csv`, `cluster_profile.csv` |
+| Heatmap día × hora | `demand_station_hour.csv` (agregado a 31 × 24 antes de incrustar) |
+| Top de estaciones | `demand_station_hour.csv`, `net_flow_station.csv` |
+| Rendimiento y elección de k | `quality.csv`, `perf/initial.csv`, `perf/clustering.csv`, `clustering_metrics.csv`, `clustering_pca.csv` |
+
+Comando:
+
+```bash
+dashboard/.venv/bin/python dashboard/build.py --month 2024-01
+```
+
+Verificado el 2026-12-05: 4.99 MB, 1 881 587 salidas, 1 991 estaciones y
+5 clústeres; sin etiquetas `<script src>` ni `url(http...)`; Chrome headless
+renderizó las 5 figuras con el DNS bloqueado.
+
 Los Parquet limpios y los CSV extraídos son datos locales de trabajo y no se
 versionan.

@@ -80,7 +80,16 @@ python src/queries.py --month 2024-01
 # Clustering F2-04: k-means, codo/silueta y PCA 2D
 python src/clustering.py --month 2024-01
 python src/clustering.py --month 2024-01 --k 5
+
+# Dashboard F2-05: venv local (solo en el host) y HTML autocontenido
+python3 -m venv dashboard/.venv
+dashboard/.venv/bin/pip install -r dashboard/requirements.txt
+dashboard/.venv/bin/python dashboard/build.py --month 2024-01
 ```
+
+El venv del dashboard se crea en `dashboard/.venv` y no modifica los paquetes
+del sistema. El HTML resultante se abre directamente en el navegador y
+funciona sin red: Plotly va embebido y no se cargan CDN, fuentes ni teselas.
 
 Desde el host, con el proyecto montado:
 
@@ -123,7 +132,9 @@ citibike-project/
 ├── notebooks/                 # exploración auxiliar, no pipeline
 ├── dashboard/
 │   ├── build.py               # F2-05: lee results/ y genera HTML
-│   └── requirements.txt       # Plotly, instalado en venv local
+│   ├── index.html             # dashboard autocontenido generado (5 MB)
+│   ├── requirements.txt       # Plotly, instalado en venv local
+│   └── .venv/                 # entorno local, no versionado
 ├── results/
 │   ├── quality.csv            # F2-02: métricas de ingesta
 │   ├── demand_station_hour.csv # F2-03: generado, no versionado (~60 MB)
@@ -166,11 +177,17 @@ citibike-project/
   pero su silueta cae a 0.2701. PCA 2D conserva el 51.46 % de la varianza
   (PC1 31.94 %, PC2 19.52 %). Detalle en `results/station_clusters.csv`,
   `results/cluster_profile.csv` y `results/perf/clustering.csv`.
+- **Dashboard (F2-05):** `dashboard/index.html` autocontenido (5.0 MB) con
+  cuatro vistas: mapa de 1 991 estaciones coloreado por clúster, heatmap
+  día × hora (31 × 24) con selector por clúster, top 12 de salidas y extremos
+  de flujo neto, y rendimiento Spark/DuckDB con la curva silueta/SSE. Lee solo
+  `results/`; verificado sin red en Chrome headless. El mapa usa lat/lng reales
+  sin teselas externas.
 - **Métricas completas:** `results/quality.csv`, `results/perf/initial.csv` y
   `results/perf/clustering.csv` (tiempos, memoria, particiones, shuffle,
   cobertura y elección de `k`). Planes finales en `results/perf/plans/`.
-- **Estado:** F2-02, F2-03 y F2-04 cerradas. Pendientes F2-05 (dashboard) y
-  F2-06 (estructura y comando único final).
+- **Estado:** F2-02 a F2-05 cerradas. Pendiente F2-06 (estructura, comando
+  único final y publicación del repositorio).
 
 ## Limitaciones
 
@@ -191,9 +208,12 @@ citibike-project/
   pipeline de 6 meses y la escala, no por este baseline. F3-02 medirá las
   optimizaciones (poda, broadcast, AQE y shuffle).
 - `results/demand_station_hour.csv` ocupa ~60 MB y no se versiona; se regenera
-  con `python src/queries.py`. El dashboard deberá agregarlo antes de incrustarlo.
-- Plotly no está en la imagen `pgvd:2026`; se instalará en un venv local desde
-  `dashboard/requirements.txt`, sin modificar paquetes del sistema.
+  con `python src/queries.py`. El dashboard lo agrega en memoria (día × hora y
+  por estación) antes de incrustarlo.
+- Plotly no está en la imagen `pgvd:2026`; se instaló en `dashboard/.venv`
+  desde `dashboard/requirements.txt`, sin modificar paquetes del sistema.
+- El mapa usa las coordenadas reales de las estaciones y etiquetas aproximadas
+  de distrito; no incluye teselas ni límites oficiales para funcionar sin red.
 - Los datos crudos y los Parquet no se versionan; solo se publican scripts,
   resultados agregados y figuras pequeñas.
 
@@ -210,7 +230,7 @@ cambio, y puede explicar y modificar cualquier parte del código.
 - [x] F2-02: Parquet limpio de enero y `results/quality.csv`.
 - [x] F2-03: dos consultas Spark, baseline DuckDB y métricas iniciales.
 - [x] F2-04: k-means + PCA y `results/station_clusters.csv`.
-- [ ] F2-05: dashboard Plotly.
+- [x] F2-05: dashboard Plotly autocontenido y verificado sin red.
 - [ ] F2-06: estructura final, comando único y commits.
 - [ ] Hito 3: pipeline de 6 meses, optimización, informe y defensa.
 
