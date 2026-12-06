@@ -82,7 +82,8 @@ bash run.sh
 
 Ejecuta en orden: ingesta de enero → consultas Spark + baseline DuckDB →
 clustering + PCA → dashboard HTML. Los resultados quedan en `results/` y el
-HTML en `dashboard/index.html`.
+HTML en `dashboard/index.html`. Requiere los ZIP mensuales en `data/raw/`; si
+faltan, descárgalos antes con `bash data/download.sh` (ver más abajo).
 
 Variables útiles:
 
