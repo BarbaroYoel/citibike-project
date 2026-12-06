@@ -1,19 +1,33 @@
 #!/usr/bin/env python3
-"""F2-04: k-means sobre estaciones y proyección PCA 2D.
+"""F3-01.3: k-means sobre estaciones y proyección PCA 2D.
 
-Construye una tabla de estaciones a partir del Parquet limpio (una fila por
-estación) con estas features:
+Construye una tabla de estaciones a partir del Parquet limpio con estas
+features:
 
     lat, lng, log1p(departures), net_flow_ratio, peak_share,
     weekend_share, ebike_share, mean_duration_min
 
-Filtra las estaciones con menos de ``--min-trips`` viajes totales (salidas +
-llegadas), estandariza con ``StandardScaler`` y prueba ``k`` en ``--k-min`` ..
-``--k-max`` con KMeans de MLlib. Para cada ``k`` calcula la SSE (codo) y la
-silueta. El ``k`` se elige por defecto con la silueta máxima; ``--k N`` lo fija
-manualmente. Después proyecta las features con PCA 2D y reporta la varianza
-explicada. PCA se usa solo para visualización: el clustering se entrena sobre
-las features estandarizadas completas.
+Hay dos granularidades:
+
+- ``--month AAAA-MM``: una fila por estación y mes (la de F2-04).
+- ``--month all``: una fila por estación promediada en el semestre. Los
+  conteos se dividen entre los meses activos de cada estación y las cuotas
+  se calculan sobre los totales del periodo. Es la corrida final, más
+  interpretable para rebalanceo. Los totales del perfil sí usan los totales
+  reales del semestre.
+
+En ambos casos se filtra por ``--min-trips`` viajes totales (salidas +
+llegadas) y al menos una salida en la ventana; con ``--month all`` el umbral
+se aplica al promedio mensual para que sea comparable con las corridas de un
+mes. El requisito de salidas excluye depósitos operativos como ``SHOP MORGAN``
+(0 salidas y 164 llegadas en junio), cuyas cuotas de salida no están definidas.
+Luego se estandariza con
+``StandardScaler`` y se prueba ``k`` en ``--k-min`` .. ``--k-max`` con KMeans
+de MLlib. Para cada ``k`` calcula la SSE (codo) y la silueta. El ``k`` se elige
+por defecto con la silueta máxima; ``--k N`` lo fija manualmente. Después
+proyecta las features con PCA 2D y reporta la varianza explicada. PCA se usa
+solo para visualización: el clustering se entrena sobre las features
+estandarizadas completas.
 
 Salidas:
     results/station_clusters.csv
@@ -26,6 +40,7 @@ Uso:
     python src/clustering.py
     python src/clustering.py --month 2024-01
     python src/clustering.py --month 2024-01 --k 4
+    python src/clustering.py --month all --k 6
     python src/clustering.py --month all --k-min 3 --k-max 10
 """
 
@@ -48,7 +63,7 @@ DEFAULT_INPUT_DIR = PROJECT_ROOT / "data" / "parquet" / "trips"
 DEFAULT_RESULTS_DIR = PROJECT_ROOT / "results"
 
 TIMEZONE = "America/New_York"
-JOB_PREFIX = "F2-04"
+JOB_PREFIX = "F3-01.3"
 MIB = 1024 * 1024
 
 # Horas punta de un día laborable: mañana (7-9) y tarde (16-19). Nueva York.
@@ -71,6 +86,7 @@ STATION_FIELDS = [
     "month",
     "station_id",
     "station_name",
+    "months_active",
     "lat",
     "lng",
     "departures",
@@ -127,6 +143,8 @@ PERF_FIELDS = [
     "run_at_utc",
     "engine",
     "month",
+    "station_grain",
+    "window_months",
     "input_files",
     "input_rows",
     "input_mb",
@@ -189,7 +207,10 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         "--min-trips",
         type=int,
         default=100,
-        help="Mínimo de viajes totales (salidas + llegadas) por estación.",
+        help=(
+            "Mínimo de viajes totales (salidas + llegadas) por estación. "
+            "Con --month all se aplica al promedio mensual."
+        ),
     )
     parser.add_argument("--k-min", type=int, default=3)
     parser.add_argument("--k-max", type=int, default=10)
@@ -313,7 +334,7 @@ def build_spark(args: argparse.Namespace):
     from pyspark.sql import SparkSession
 
     spark = (
-        SparkSession.builder.appName("citibike-clustering-f2-04")
+        SparkSession.builder.appName("citibike-clustering-f3-01-3")
         .master(args.master)
         .config("spark.driver.memory", args.driver_memory)
         .config("spark.sql.session.timeZone", TIMEZONE)
@@ -471,8 +492,114 @@ def build_station_table(trips: "DataFrame") -> "DataFrame":
             "mean_duration_min", F.col("mean_duration_sec") / 60.0
         )
         .withColumn("log_departures", F.log1p(F.col("departures")))
+        .withColumn("departures_total", F.col("departures"))
+        .withColumn("arrivals_total", F.col("arrivals"))
     )
     return joined
+
+
+def aggregate_semester(table: "DataFrame") -> "DataFrame":
+    """Colapsa estación-mes a una fila por estación con la media mensual.
+
+    Los conteos de las features se dividen entre los meses activos de la
+    estación (no entre 6) y las cuotas se calculan sobre los totales del
+    periodo (media ponderada por viajes), no como promedio simple de las
+    cuotas mensuales. Así una estación estacional no queda infravalorada.
+    ``departures_total`` y ``arrivals_total`` conservan los totales reales
+    para que el perfil del clúster cuadre con el semestre.
+    """
+    from pyspark.sql import functions as F
+
+    monthly = table.groupBy("station_key").agg(
+        F.first("station_id", ignorenulls=True).alias("station_id"),
+        F.first("station_name", ignorenulls=True).alias("station_name"),
+        F.avg("lat").alias("lat"),
+        F.avg("lng").alias("lng"),
+        F.count("*").alias("months_active"),
+        F.sum("departures").alias("departures_total"),
+        F.sum("arrivals").alias("arrivals_total"),
+        F.sum("peak_departures").alias("peak_departures_total"),
+        F.sum("weekend_departures").alias("weekend_departures_total"),
+        F.sum("ebike_departures").alias("ebike_departures_total"),
+        F.sum(
+            F.when(
+                F.col("departures") > 0,
+                F.col("mean_duration_sec") * F.col("departures"),
+            ).otherwise(F.lit(0.0))
+        ).alias("duration_weighted_sec"),
+    )
+
+    months = F.col("months_active")
+    departures = F.col("departures_total") / months
+    arrivals = F.col("arrivals_total") / months
+    total_trips = departures + arrivals
+    duration_sec = F.when(
+        F.col("departures_total") > 0,
+        F.col("duration_weighted_sec") / F.col("departures_total"),
+    ).otherwise(F.lit(0.0))
+
+    return (
+        monthly.withColumn("month", F.lit(None).cast("string"))
+        .withColumn("departures", departures)
+        .withColumn("arrivals", arrivals)
+        .withColumn("peak_departures", F.col("peak_departures_total") / months)
+        .withColumn(
+            "weekend_departures", F.col("weekend_departures_total") / months
+        )
+        .withColumn("ebike_departures", F.col("ebike_departures_total") / months)
+        .withColumn("mean_duration_sec", duration_sec)
+        .withColumn("total_trips", total_trips)
+        .withColumn("net_flow", arrivals - departures)
+        .withColumn("net_flow_ratio", (arrivals - departures) / total_trips)
+        .withColumn(
+            "peak_share",
+            F.when(
+                F.col("departures_total") > 0,
+                F.col("peak_departures_total") / F.col("departures_total"),
+            ).otherwise(F.lit(0.0)),
+        )
+        .withColumn(
+            "weekend_share",
+            F.when(
+                F.col("departures_total") > 0,
+                F.col("weekend_departures_total") / F.col("departures_total"),
+            ).otherwise(F.lit(0.0)),
+        )
+        .withColumn(
+            "ebike_share",
+            F.when(
+                F.col("departures_total") > 0,
+                F.col("ebike_departures_total") / F.col("departures_total"),
+            ).otherwise(F.lit(0.0)),
+        )
+        .withColumn("mean_duration_min", F.col("mean_duration_sec") / 60.0)
+        .withColumn("log_departures", F.log1p(F.col("departures")))
+        .select(
+            "month",
+            "station_key",
+            "station_id",
+            "station_name",
+            "months_active",
+            "lat",
+            "lng",
+            "departures",
+            "arrivals",
+            "peak_departures",
+            "weekend_departures",
+            "ebike_departures",
+            "mean_duration_sec",
+            "departures_total",
+            "arrivals_total",
+            "total_trips",
+            "net_flow",
+            "net_flow_ratio",
+            "peak_share",
+            "weekend_share",
+            "ebike_share",
+            "mean_duration_min",
+            "log_departures",
+        )
+    )
 
 
 def add_features(table: "DataFrame") -> "DataFrame":
@@ -630,24 +757,53 @@ def main(argv: list[str] | None = None) -> int:
         trips = read_trips(spark, args)
         input_partitions = trips.rdd.getNumPartitions()
 
+        month_values = sorted(
+            row["start_month"]
+            for row in trips.select("start_month").distinct().collect()
+        )
+        window_months = len(month_values)
+        if args.month == "all":
+            period_label = (
+                month_values[0]
+                if window_months == 1
+                else f"{month_values[0]}..{month_values[-1]}"
+            )
+            station_grain = "station-semester-mean-monthly"
+        else:
+            period_label = args.month
+            station_grain = "station-month"
+
         features_started = time.perf_counter()
         table = build_station_table(trips)
+        if args.month == "all":
+            table = aggregate_semester(table).withColumn(
+                "month", F.lit(period_label)
+            )
+        else:
+            table = table.withColumn("months_active", F.lit(1))
         table.cache()
         input_stations = table.count()
-        filtered = table.filter(F.col("total_trips") >= args.min_trips)
+        filtered = table.filter(
+            (F.col("total_trips") >= args.min_trips)
+            & (F.col("departures") > 0)
+        )
         features = add_features(filtered)
         features.cache()
         stations_kept = features.count()
+        # ``departures_total`` conserva el total real de la ventana, también
+        # en la corrida de semestre donde ``departures`` es la media mensual.
         kept_totals = features.agg(
-            F.sum("departures").alias("departures"),
-            F.sum("arrivals").alias("arrivals"),
+            F.sum("departures_total").alias("departures"),
+            F.sum("arrivals_total").alias("arrivals"),
         ).first()
         departures_kept = int(kept_totals["departures"] or 0)
         arrivals_kept = int(kept_totals["arrivals"] or 0)
         seconds_features = time.perf_counter() - features_started
         print(
             f"[info] estaciones: {stations_kept:,} de {input_stations:,} "
-            f"(filtro total_trips >= {args.min_trips})",
+            f"({station_grain}; filtro total_trips >= {args.min_trips}"
+            f"{' viajes/mes' if args.month == 'all' else ' viajes'} "
+            "y salidas > 0)",
             flush=True,
         )
 
@@ -769,9 +925,11 @@ def main(argv: list[str] | None = None) -> int:
             pca_predictions.groupBy("cluster")
             .agg(
                 F.count("*").alias("stations"),
-                F.sum("departures").alias("departures"),
-                F.sum("arrivals").alias("arrivals"),
-                F.sum("net_flow").alias("net_flow"),
+                F.sum("departures_total").alias("departures"),
+                F.sum("arrivals_total").alias("arrivals"),
+                F.sum(
+                    F.col("arrivals_total") - F.col("departures_total")
+                ).alias("net_flow"),
                 F.avg("departures").alias("departures_mean"),
                 F.avg("peak_share").alias("peak_share_mean"),
                 F.avg("weekend_share").alias("weekend_share_mean"),
@@ -832,6 +990,7 @@ def main(argv: list[str] | None = None) -> int:
                 "month",
                 "station_id",
                 "station_name",
+                "months_active",
                 F.round("lat", 6).alias("lat"),
                 F.round("lng", 6).alias("lng"),
                 "departures",
@@ -884,6 +1043,8 @@ def main(argv: list[str] | None = None) -> int:
                 "run_at_utc": run_at,
                 "engine": "spark-mllib",
                 "month": args.month,
+                "station_grain": station_grain,
+                "window_months": window_months,
                 "input_files": len(files),
                 "input_rows": input_rows,
                 "input_mb": round(input_bytes / MIB, 2),
@@ -933,15 +1094,21 @@ def main(argv: list[str] | None = None) -> int:
                     "para visualización; clústeres reetiquetados por demanda "
                     f"media; codo con distancia a la cuerda; umbral de "
                     f"balance ±{BALANCE_THRESHOLD} y marcado "
-                    f"±{STRONG_BALANCE_THRESHOLD}."
+                    f"±{STRONG_BALANCE_THRESHOLD}; granularidad "
+                    f"{station_grain}; en la corrida de semestre los conteos "
+                    "de las features se dividen entre los meses activos y "
+                    "las cuotas se calculan sobre los totales; el perfil usa "
+                    "los totales reales del periodo; se excluyen estaciones "
+                    "sin salidas (depósitos operativos)."
                 ),
             }
         ],
     )
 
     print(
-        f"[ok] k={chosen_k} ({selection_rule}; codo={elbow_k}, "
-        f"mejor silueta={silhouette_k}) sse={chosen_metric['sse']:.2f} "
+        f"[ok] periodo={period_label} ({station_grain}) k={chosen_k} "
+        f"({selection_rule}; codo={elbow_k}, mejor silueta={silhouette_k}) "
+        f"sse={chosen_metric['sse']:.2f} "
         f"silueta={chosen_metric['silhouette']:.4f}",
         flush=True,
     )

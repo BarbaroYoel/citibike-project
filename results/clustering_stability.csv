@@ -1,0 +1,7 @@
+month,stations_final,stations_month,matched_stations,matched_share_final,matched_share_month,final_k,silhouette_final_k,best_k_month,best_silhouette_month,ari_final_vs_month,deficit_stations_final,deficit_stations_month,deficit_intersection,deficit_union,deficit_jaccard,deficit_persistence,deficit_recall,deficit_clusters_final,deficit_clusters_month,station_deficit_stations_final,station_deficit_stations_month,station_deficit_intersection,station_deficit_union,station_deficit_jaccard,station_deficit_persistence,station_deficit_recall
+2024-01,2161,1991,1990,0.92087,0.999498,6,0.30084,5,0.345084,0.318393,104,121,60,165,0.363636,0.576923,0.495868,3,3,104,359,87,376,0.231383,0.836538,0.24234
+2024-02,2161,2011,2011,0.930588,1.0,6,0.267651,3,0.325636,0.487179,104,85,49,140,0.35,0.471154,0.576471,3,3,104,296,80,320,0.25,0.769231,0.27027
+2024-03,2161,2079,2078,0.961592,0.999519,6,0.270883,5,0.349007,0.555572,104,0,0,104,0.0,0.0,0.0,3,,104,281,82,303,0.270627,0.788462,0.291815
+2024-04,2161,2098,2096,0.969921,0.999047,6,0.289399,3,0.32973,0.599677,104,0,0,104,0.0,0.0,0.0,3,,104,261,84,281,0.298932,0.807692,0.321839
+2024-05,2161,2119,2109,0.975937,0.995281,6,0.285265,3,0.359372,0.574977,104,0,0,104,0.0,0.0,0.0,3,,104,194,78,220,0.354545,0.75,0.402062
+2024-06,2161,2133,2120,0.981027,0.993905,6,0.30459,3,0.33252,0.58862,104,80,42,142,0.295775,0.403846,0.525,3,3,104,152,52,204,0.254902,0.5,0.342105

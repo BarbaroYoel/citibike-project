@@ -35,6 +35,8 @@ análisis es la estación y la hora local de Nueva York.
   hay ID de usuario. Solo se publican agregados.
 - **Enero:** 1 888 085 filas brutas; 1 881 587 limpias; 6 498 descartadas
   (0.3442 %); Parquet de 74.09 MB en 1 archivo.
+- **Semestre:** 18 753 050 filas limpias; 54 431 descartadas (0.2894 %); 6
+  particiones, 741.07 MB y 10 archivos Parquet.
 - **IDs de estación:** se unifican los ceros finales de la parte decimal
   (`6948.1` y `6948.10` son la misma estación). Sin esta corrección había 92
   pares duplicados y flujos netos artificiales de ±100 %; tras unificar quedan
@@ -49,7 +51,9 @@ CSV crudos (data/csv/, local)
  ↓ Spark: src/ingest.py
 Parquet limpio y particionado por start_month (data/parquet/, local)
  ↓ Spark SQL / MLlib: src/queries.py, src/clustering.py
-Resultados agregados (results/)
+Resultados agregados (results/), incluida la corrida final del semestre
+ ↓ src/cluster_stability.py
+Estabilidad mensual frente al clustering final
  ↓ Plotly: dashboard/build.py
 Dashboard HTML interactivo (dashboard/index.html)
 ```
@@ -82,7 +86,9 @@ bash run.sh
 
 Ejecuta en orden: ingesta de enero → consultas Spark + baseline DuckDB →
 clustering + PCA → dashboard HTML. Los resultados quedan en `results/` y el
-HTML en `dashboard/index.html`. Requiere los ZIP mensuales en `data/raw/`; si
+HTML en `dashboard/index.html`. El comando por defecto reproduce el prototipo
+de enero; para el semestre completo usa `MONTHS=all` y la corrida final de
+clustering descrita abajo. Requiere los ZIP mensuales en `data/raw/`; si
 faltan, descárgalos antes con `bash data/download.sh` (ver más abajo).
 
 Variables útiles:
@@ -90,10 +96,22 @@ Variables útiles:
 ```bash
 MONTHS=202401 bash run.sh                # mes de ingesta (por defecto)
 MONTH=2024-01 bash run.sh                # mes ISO para consultas/clustering/dashboard
+MONTH=all STAGES=clustering CLUSTER_K=6 bash run.sh   # clustering final del semestre
+STAGES=stability bash run.sh             # compara meses y corrida final
 STAGES=ingest bash run.sh                # solo una etapa
 STAGES=queries,clustering bash run.sh    # sin ingesta ni dashboard
 STAGES=dashboard bash run.sh             # solo regenerar el HTML
 DRY_RUN=1 bash run.sh                    # imprime los comandos sin ejecutarlos
+```
+
+Las corridas mensuales se guardan en `results/months/AAAA-MM/` y la final del
+semestre en `results/`. Para reproducir la comparación de estabilidad:
+
+```bash
+for m in 2024-01 2024-02 2024-03 2024-04 2024-05 2024-06; do
+  MONTH=$m STAGES=clustering CLUSTER_K=6 bash run.sh
+done
+STAGES=stability bash run.sh
 ```
 
 **Dentro del contenedor** (sin Docker anidado; omite el dashboard):
@@ -108,6 +126,8 @@ Las etapas Spark también se pueden ejecutar por separado dentro de la imagen:
 ```bash
 python src/queries.py --month 2024-01
 python src/clustering.py --month 2024-01 --k 5
+python src/clustering.py --month all --k 6
+python3 src/cluster_stability.py
 ```
 
 El venv del dashboard se crea en `dashboard/.venv` y no modifica los paquetes
@@ -131,7 +151,7 @@ Cada rango completado queda registrado en un manifest.
 citibike-project/
 ├── README.md
 ├── requirements.txt
-├── run.sh                     # comando único del pipeline del Hito 2
+├── run.sh                     # comando único del pipeline completo
 ├── data/
 │   ├── download.sh            # descarga reanudable
 │   ├── download_range.py      # descarga paralela por rangos
@@ -141,21 +161,26 @@ citibike-project/
 ├── src/
 │   ├── ingest.py              # F2-02: CSV → Parquet limpio
 │   ├── queries.py             # F2-03: demanda, flujo neto y baseline
-│   └── clustering.py          # F2-04: k-means + PCA
+│   ├── clustering.py          # F3-01.3: k-means + PCA mensual y semestral
+│   └── cluster_stability.py   # F3-01.3: ARI y persistencia del déficit
 ├── notebooks/                 # exploración auxiliar, no pipeline
 ├── dashboard/
 │   ├── build.py               # F2-05: lee results/ y genera HTML
-│   ├── index.html             # dashboard autocontenido generado (5 MB)
+│   ├── index.html             # dashboard autocontenido generado (5.26 MB)
 │   ├── requirements.txt       # Plotly, instalado en venv local
 │   └── .venv/                 # entorno local, no versionado
 ├── results/
-│   ├── quality.csv            # F2-02: métricas de ingesta
-│   ├── demand_station_hour.csv # F2-03: generado, no versionado (~60 MB)
-│   ├── net_flow_station.csv   # F2-03: flujo neto por estación
-│   ├── station_clusters.csv   # F2-04: estación, clúster, recomendación y PCA
-│   ├── cluster_profile.csv    # F2-04: perfil agregado por clúster
-│   ├── clustering_metrics.csv # F2-04: SSE y silueta para k = 3..10
-│   ├── clustering_pca.csv     # F2-04: varianza explicada por componente
+│   ├── quality.csv            # F3-01.1: métricas de ingesta
+│   ├── demand_station_hour.csv # F3-01.2: generado, no versionado (~438 MB)
+│   ├── net_flow_station.csv   # F3-01.2: flujo neto mes × estación
+│   ├── od_matrix.csv          # F3-01.2: matriz OD, no versionada (~212 MB)
+│   ├── station_clusters.csv   # F3-01.3: estación, clúster, recomendación y PCA
+│   ├── cluster_profile.csv    # F3-01.3: perfil agregado por clúster
+│   ├── clustering_metrics.csv # F3-01.3: SSE y silueta para k = 3..10
+│   ├── clustering_pca.csv     # F3-01.3: varianza explicada por componente
+│   ├── clustering_stability.csv # F3-01.3: ARI y persistencia por mes
+│   ├── cluster_persistence.csv  # F3-01.3: persistencia por estación
+│   ├── months/AAAA-MM/        # corridas mensuales (clustering y consultas)
 │   └── perf/                  # métricas de ingesta, consultas y clustering
 ├── docs/
 │   ├── hito1.md
@@ -184,45 +209,65 @@ citibike-project/
 - **Rendimiento inicial (F2-03):** Spark tardó 6.58 s en demanda (58.5 MB de
   shuffle) y 2.42 s en flujo neto; DuckDB 1.76 s y 0.10 s sobre el mismo
   Parquet. Los checksums de filas y agregados coinciden.
-- **Clustering (F2-04):** 1 991 estaciones (99.78 % de las salidas) con 8
-  features estandarizadas; `k = 5` maximiza la silueta (0.3451) y separa un
+- **Clustering de enero (F2-04):** 1 991 estaciones (99.78 % de las salidas) con
+  8 features estandarizadas; `k = 5` maximiza la silueta (0.3451) y separa un
   clúster de 129 estaciones con déficit de −9.15 %. El codo está en `k = 7`,
   pero su silueta cae a 0.2701. PCA 2D conserva el 51.46 % de la varianza
-  (PC1 31.94 %, PC2 19.52 %). Detalle en `results/station_clusters.csv`,
-  `results/cluster_profile.csv` y `results/perf/clustering.csv`.
-- **Dashboard (F2-05):** `dashboard/index.html` autocontenido (5.0 MB) con
-  cuatro vistas: mapa de 1 991 estaciones coloreado por clúster, heatmap
-  día × hora (31 × 24) con selector por clúster, top 12 de salidas y extremos
-  de flujo neto, y rendimiento Spark/DuckDB con la curva silueta/SSE. Lee solo
-  `results/`; verificado sin red en Chrome headless. El mapa usa lat/lng reales
-  sin teselas externas.
+  (PC1 31.94 %, PC2 19.52 %).
+- **Pipeline completo (F3-01.1–.2):** 18 807 481 viajes brutos → 18 753 050
+  limpios (54 431 descartados, 0.2894 %), 6 particiones y 741.07 MB. Demanda:
+  4 402 992 filas; flujo neto: 13 107 filas; OD: 3 195 188 pares. Checksums
+  Spark/DuckDB idénticos; Spark 38.6 / 24.1 / 29.1 s y DuckDB 10.4 / 1.1 / 2.6 s.
+- **Clustering final (F3-01.3):** 2 161 de 2 268 claves de estación (2 267
+  estaciones reales + 1 llegada sin ID; 99.98 % de las salidas), una fila por
+  estación con la media de sus meses activos y 8 features estandarizadas. `k = 6` (silueta 0.3101, SSE 8 790.60) es el menor `k` que
+  aísla el clúster de déficit; `k = 3` maximiza la silueta (0.3511) pero solo
+  separa demanda, y `k = 5` (0.3003) pierde el déficit. El clúster 3 tiene 104
+  estaciones, flujo neto −5.17 % y **todas** con más salidas que llegadas. PCA 2D
+  conserva 57.43 % (PC1 34.94 %, PC2 22.49 %). Detalle en
+  `results/station_clusters.csv` y `results/cluster_profile.csv`.
+- **Estabilidad (F3-01.3):** seis corridas mensuales con `k = 6`. El ARI frente
+  a la corrida final va de 0.318 (enero) a 0.600 (abril), media 0.521. El clúster
+  de déficit se aísla en enero, febrero y junio, pero en marzo–mayo `k-means` lo
+  diluye; a nivel de estación, 98 de las 104 estaciones del déficit final están
+  en déficit al menos 3 meses, 28 los 6 meses, con persistencia media 75.8 % y
+  mediana 83.3 %. Junio baja a 50 % por estacionalidad. Detalle en
+  `results/clustering_stability.csv` y `results/cluster_persistence.csv`.
+- **Dashboard (F2-05, regenerado con F3-01.3):** `dashboard/index.html`
+  autocontenido (5.26 MB) con cuatro vistas: mapa de 1 991 estaciones coloreado
+  por 6 clústeres, heatmap día × hora (31 × 24) con selector por clúster, top 12
+  de salidas y extremos de flujo neto, y rendimiento Spark/DuckDB con la curva
+  silueta/SSE. Lee solo `results/`; verificado sin red en Chrome headless. El
+  mapa usa lat/lng reales sin teselas externas.
 - **Métricas completas:** `results/quality.csv`, `results/perf/initial.csv` y
   `results/perf/clustering.csv` (tiempos, memoria, particiones, shuffle,
   cobertura y elección de `k`). Planes finales en `results/perf/plans/`.
-- **Estado:** F2-02 a F2-05 cerradas. Pendiente F2-06 (estructura, comando
-  único final y publicación del repositorio).
+- **Estado:** F3-01.1–.3 cerradas. Pendientes F3-02 (optimización), F3-03
+  (dashboard final), F3-04 (informe), F3-05 (defensa) y F3-06 (reproducibilidad).
 
 ## Limitaciones
 
-- Enero es un mes de invierno y no representa por sí solo la estacionalidad del
-  periodo; el Hito 3 procesa los 6 meses.
-- El clustering se entrenó con enero (`k = 5`, silueta 0.3451); la estabilidad
-  de los clústeres entre meses se validará en F3-01.3. El codo (`k = 7`) y la
-  silueta no coinciden, así que se prioriza la silueta y se documenta el
-  desacuerdo.
+- El periodo 2024-01 a 2024-06 cubre medio año; no incluye el verano completo ni
+  el invierno siguiente, así que la estacionalidad se describe, no se extrapola.
+- El clustering final usa `k = 6` por interpretabilidad: la silueta máxima
+  (`k = 3`, 0.3511) solo separa demanda y pierde el déficit; `k = 5` (0.3003)
+  tampoco lo conserva, y `k = 6` (0.3101) es el menor que lo aísla. La
+  estabilidad es parcial: el clúster de déficit no se aísla en marzo–mayo,
+  aunque 98 de las 104 estaciones siguen en déficit individual al menos 3 meses.
 - El Parquet limpio de enero es **10.0045 %** del total de viajes
   (1 881 587 / 18 807 481), justo en el límite inferior del 10–20 % del Hito 2.
   Se decidió (2026-12-05) entregar el prototipo solo con enero y documentar el
   margen; el Hito 3 procesa los 6 meses completos.
 - El entorno es una laptop con 6.9 GB de RAM: se usa `local[2]` y driver de 2 GB.
   El rendimiento se mide, no se supone.
-- En enero DuckDB fue más rápido que Spark (1.76 s frente a 6.58 s en demanda).
-  Es esperable con 1.88 M de filas y una sola máquina; Spark se justifica por el
-  pipeline de 6 meses y la escala, no por este baseline. F3-02 medirá las
-  optimizaciones (poda, broadcast, AQE y shuffle).
-- `results/demand_station_hour.csv` ocupa ~60 MB y no se versiona; se regenera
-  con `python src/queries.py`. El dashboard lo agrega en memoria (día × hora y
-  por estación) antes de incrustarlo.
+- DuckDB fue más rápido que Spark también con los 6 meses (10.4 s frente a
+  38.6 s en demanda; 2.6 s frente a 29.1 s en OD). Es esperable en una sola
+  máquina; Spark se justifica por el pipeline y la escala, no por este baseline.
+  F3-02 medirá las optimizaciones (poda, broadcast, AQE y shuffle).
+- `results/demand_station_hour.csv` (~438 MB) y `results/od_matrix.csv`
+  (~212 MB) no se versionan; se regeneran con
+  `MONTH=all STAGES=queries bash run.sh`. El dashboard agrega la demanda en
+  memoria (día × hora y por estación) antes de incrustarla.
 - Plotly no está en la imagen `pgvd:2026`; se instaló en `dashboard/.venv`
   desde `dashboard/requirements.txt`, sin modificar paquetes del sistema.
 - El mapa usa las coordenadas reales de las estaciones y etiquetas aproximadas
@@ -245,7 +290,14 @@ cambio, y puede explicar y modificar cualquier parte del código.
 - [x] F2-04: k-means + PCA y `results/station_clusters.csv`.
 - [x] F2-05: dashboard Plotly autocontenido y verificado sin red.
 - [ ] F2-06: estructura y comando único listos; publicación del repositorio pendiente.
-- [ ] Hito 3: pipeline de 6 meses, optimización, informe y defensa.
+- [x] F3-01.1: ingesta y validación de 2024-01 a 2024-06.
+- [x] F3-01.2: demanda, flujo neto y matriz OD de los 6 meses.
+- [x] F3-01.3: clustering final del semestre y estabilidad mensual.
+- [ ] F3-02: optimización del pipeline (poda, broadcast, AQE y shuffle).
+- [ ] F3-03: dashboard final con datos del semestre.
+- [ ] F3-04: informe final en PDF.
+- [ ] F3-05: defensa individual y demo.
+- [ ] F3-06: reproducibilidad desde un clon limpio.
 
 ## Memoria del proyecto
 

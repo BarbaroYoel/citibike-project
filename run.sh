@@ -15,7 +15,9 @@
 #            sigue necesitando un mes concreto (def. se deriva de MONTHS)
 #   RESULTS_DIR  raíz de resultados (def. results); las corridas de un mes
 #            escriben en results/months/AAAA-MM/ y la corrida all en la raíz
-#   STAGES   etapas separadas por comas (def. ingest,queries,clustering,dashboard)
+#   STAGES   etapas separadas por comas (def. ingest,queries,clustering,dashboard);
+#            stability compara la corrida final con results/months/AAAA-MM/
+#   CLUSTER_K  k del clustering o 'auto' (def. auto); la corrida final usa 6
 #   IMAGE    imagen Docker (def. pgvd:2026)
 #   VENV_PYTHON  intérprete del dashboard (def. dashboard/.venv/bin/python)
 #   DRY_RUN  1 = imprime los comandos sin ejecutarlos
@@ -24,6 +26,7 @@ cd "$(dirname "$0")"
 
 MONTHS="${MONTHS:-202401}"
 STAGES="${STAGES:-ingest,queries,clustering,dashboard}"
+CLUSTER_K="${CLUSTER_K:-auto}"
 RESULTS_DIR="${RESULTS_DIR:-results}"
 IMAGE="${IMAGE:-pgvd:2026}"
 VENV_PYTHON="${VENV_PYTHON:-dashboard/.venv/bin/python}"
@@ -107,8 +110,17 @@ if has_stage queries; then
 fi
 
 if has_stage clustering; then
-  echo "==> Clustering k-means + PCA ($MONTH) -> $QUERY_RESULTS_DIR"
-  run_spark src/clustering.py --month "$MONTH" --results-dir "$QUERY_RESULTS_DIR"
+  echo "==> Clustering k-means + PCA ($MONTH, k=$CLUSTER_K) -> $QUERY_RESULTS_DIR"
+  run_spark src/clustering.py --month "$MONTH" --results-dir "$QUERY_RESULTS_DIR" --k "$CLUSTER_K"
+fi
+
+if has_stage stability; then
+  echo "==> Estabilidad del clustering mensual frente a la corrida final"
+  if [[ "$DRY_RUN" == "1" ]]; then
+    echo "python3 src/cluster_stability.py --results-dir $RESULTS_DIR --months-dir $RESULTS_DIR/months"
+  else
+    python3 src/cluster_stability.py --results-dir "$RESULTS_DIR" --months-dir "$RESULTS_DIR/months"
+  fi
 fi
 
 if has_stage dashboard; then

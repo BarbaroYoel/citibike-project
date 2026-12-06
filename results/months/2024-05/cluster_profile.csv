@@ -1,0 +1,7 @@
+cluster,cluster_label,stations,departures,arrivals,net_flow,net_flow_ratio,departures_mean,peak_share_mean,weekend_share_mean,ebike_share_mean,mean_duration_min,lat_mean,lng_mean,recommendation
+0,Baja demanda / superávit,3,242,641,399,0.451869,80.667,0.181838,0.427564,0.911111,18.243,40.725568,-73.903834,Prioridad alta: retirar bicicletas y liberar anclajes tras la hora punta
+1,Baja demanda / equilibrado,418,209664,208994,-670,-0.0016,501.589,0.369304,0.209244,0.883846,16.294,40.837471,-73.913148,Sin acción prioritaria
+2,Baja demanda / equilibrado,135,77875,79081,1206,0.007684,576.852,0.301966,0.301115,0.714716,24.252,40.735832,-73.918525,Sin acción prioritaria
+3,Baja demanda / equilibrado,514,343622,340043,-3579,-0.005235,668.525,0.356459,0.236103,0.710308,13.265,40.736392,-73.909669,Sin acción prioritaria
+4,Alta demanda / equilibrado,542,1236304,1242536,6232,0.002514,2281.004,0.374809,0.248533,0.653505,14.022,40.690176,-73.970707,Vigilar en hora punta; sin acción estructural
+5,Alta demanda / equilibrado,507,2255651,2251693,-3958,-0.000878,4449.016,0.435234,0.189021,0.634013,13.389,40.74463,-73.980883,Vigilar en hora punta; sin acción estructural
