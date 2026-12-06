@@ -1,0 +1,8 @@
+* HashAggregate (7)
+   +- ShuffleQueryStage (6), Statistics(sizeInBytes=192.0 B, rowCount=8)
+      +- Exchange (5)
+         +- * HashAggregate (4)
+            +- * Project (3)
+               +- * ColumnarToRow (2)
+                  +- Scan parquet  (1)
++-

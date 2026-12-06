@@ -521,7 +521,9 @@ def _final_plan_section(plan: str) -> str:
     return section.strip()
 
 
-def parse_spark_event_log(event_log_dir: Path) -> dict[str, dict]:
+def parse_spark_event_log(
+    event_log_dir: Path, job_prefix: str = JOB_PREFIX
+) -> dict[str, dict]:
     """Agrega shuffle, particiones y plan final por consulta del event log."""
     events: list[dict] = []
     for path in sorted(event_log_dir.glob("*")):
@@ -551,7 +553,7 @@ def parse_spark_event_log(event_log_dir: Path) -> dict[str, dict]:
             sql_id = str(sql_id)
             stages_by_sql[sql_id].update(event.get("Stage IDs") or [])
             description = props.get("spark.job.description", "") or ""
-            if description.startswith(f"{JOB_PREFIX}|"):
+            if description.startswith(f"{job_prefix}|"):
                 parts = description.split("|")
                 if len(parts) >= 2:
                     labels_by_sql[sql_id].add(parts[1])

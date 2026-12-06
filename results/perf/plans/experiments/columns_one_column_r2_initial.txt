@@ -1,0 +1,18 @@
+== Parsed Logical Plan ==
+'Project ['duration_sec]
++- Relation [ride_id#275,rideable_type#276,started_at#277,ended_at#278,start_station_name#279,start_station_id#280,end_station_name#281,end_station_id#282,start_lat#283,start_lng#284,end_lat#285,end_lng#286,member_casual#287,duration_sec#288L,start_month#289] parquet
+
+== Analyzed Logical Plan ==
+duration_sec: bigint
+Project [duration_sec#288L]
++- Relation [ride_id#275,rideable_type#276,started_at#277,ended_at#278,start_station_name#279,start_station_id#280,end_station_name#281,end_station_id#282,start_lat#283,start_lng#284,end_lat#285,end_lng#286,member_casual#287,duration_sec#288L,start_month#289] parquet
+
+== Optimized Logical Plan ==
+Project [duration_sec#288L]
++- Relation [ride_id#275,rideable_type#276,started_at#277,ended_at#278,start_station_name#279,start_station_id#280,end_station_name#281,end_station_id#282,start_lat#283,start_lng#284,end_lat#285,end_lng#286,member_casual#287,duration_sec#288L,start_month#289] parquet
+
+== Physical Plan ==
+*(1) Project [duration_sec#288L]
++- *(1) ColumnarToRow
+   +- FileScan parquet [duration_sec#288L,start_month#289] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/work/data/parquet/trips], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<duration_sec:bigint>
+

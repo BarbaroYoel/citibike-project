@@ -1,0 +1,138 @@
+== Physical Plan ==
+* HashAggregate (22)
++- Exchange (21)
+   +- * HashAggregate (20)
+      +- * Project (19)
+         +- * BroadcastHashJoin Inner BuildRight (18)
+            :- * Project (4)
+            :  +- * Filter (3)
+            :     +- * ColumnarToRow (2)
+            :        +- Scan parquet  (1)
+            +- BroadcastExchange (17)
+               +- * Filter (16)
+                  +- InMemoryTableScan (5)
+                        +- InMemoryRelation (6)
+                              +- SortAggregate (15)
+                                 +- * Sort (14)
+                                    +- Exchange (13)
+                                       +- SortAggregate (12)
+                                          +- * Sort (11)
+                                             +- * Project (10)
+                                                +- * Filter (9)
+                                                   +- * ColumnarToRow (8)
+                                                      +- Scan parquet  (7)
+
+
+(1) Scan parquet 
+Output [2]: [start_station_id#197, start_month#206]
+Batched: true
+Location: InMemoryFileIndex [file:/work/data/parquet/trips]
+PushedFilters: [IsNotNull(start_station_id)]
+ReadSchema: struct<start_station_id:string>
+
+(2) ColumnarToRow [codegen id : 2]
+Input [2]: [start_station_id#197, start_month#206]
+
+(3) Filter [codegen id : 2]
+Input [2]: [start_station_id#197, start_month#206]
+Condition : isnotnull(start_station_id#197)
+
+(4) Project [codegen id : 2]
+Output [1]: [start_station_id#197]
+Input [2]: [start_station_id#197, start_month#206]
+
+(5) InMemoryTableScan
+Output [1]: [station_id#30]
+Arguments: [station_id#30], [isnotnull(station_id#30)]
+
+(6) InMemoryRelation
+Arguments: [station_id#30, station_name#31, lat#32, lng#33], CachedRDDBuilder(org.apache.spark.sql.execution.columnar.DefaultCachedBatchSerializer@7422f842,StorageLevel(disk, memory, deserialized, 1 replicas),SortAggregate(key=[station_id#30], functions=[first(station_name#31, false), first(lat#32, false), first(lng#33, false)], output=[station_id#30, station_name#40, lat#42, lng#44])
++- *(2) Sort [station_id#30 ASC NULLS FIRST], false, 0
+   +- Exchange hashpartitioning(station_id#30, 16), ENSURE_REQUIREMENTS, [plan_id=35]
+      +- SortAggregate(key=[station_id#30], functions=[partial_first(station_name#31, false), partial_first(lat#32, false), partial_first(lng#33, false)], output=[station_id#30, first#51, valueSet#52, first#53, valueSet#54, first#55, valueSet#56])
+         +- *(1) Sort [station_id#30 ASC NULLS FIRST], false, 0
+            +- *(1) Project [start_station_id#5 AS station_id#30, start_station_name#4 AS station_name#31, start_lat#8 AS lat#32, start_lng#9 AS lng#33]
+               +- *(1) Filter isnotnull(start_station_id#5)
+                  +- *(1) ColumnarToRow
+                     +- FileScan parquet [start_station_name#4,start_station_id#5,start_lat#8,start_lng#9,start_month#14] Batched: true, DataFilters: [isnotnull(start_station_id#5)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/work/data/parquet/trips], PartitionFilters: [], PushedFilters: [IsNotNull(start_station_id)], ReadSchema: struct<start_station_name:string,start_station_id:string,start_lat:double,start_lng:double>
+,None)
+
+(7) Scan parquet 
+Output [5]: [start_station_name#4, start_station_id#5, start_lat#8, start_lng#9, start_month#14]
+Batched: true
+Location: InMemoryFileIndex [file:/work/data/parquet/trips]
+PushedFilters: [IsNotNull(start_station_id)]
+ReadSchema: struct<start_station_name:string,start_station_id:string,start_lat:double,start_lng:double>
+
+(8) ColumnarToRow [codegen id : 1]
+Input [5]: [start_station_name#4, start_station_id#5, start_lat#8, start_lng#9, start_month#14]
+
+(9) Filter [codegen id : 1]
+Input [5]: [start_station_name#4, start_station_id#5, start_lat#8, start_lng#9, start_month#14]
+Condition : isnotnull(start_station_id#5)
+
+(10) Project [codegen id : 1]
+Output [4]: [start_station_id#5 AS station_id#30, start_station_name#4 AS station_name#31, start_lat#8 AS lat#32, start_lng#9 AS lng#33]
+Input [5]: [start_station_name#4, start_station_id#5, start_lat#8, start_lng#9, start_month#14]
+
+(11) Sort [codegen id : 1]
+Input [4]: [station_id#30, station_name#31, lat#32, lng#33]
+Arguments: [station_id#30 ASC NULLS FIRST], false, 0
+
+(12) SortAggregate
+Input [4]: [station_id#30, station_name#31, lat#32, lng#33]
+Keys [1]: [station_id#30]
+Functions [3]: [partial_first(station_name#31, false), partial_first(lat#32, false), partial_first(lng#33, false)]
+Aggregate Attributes [6]: [first#45, valueSet#46, first#47, valueSet#48, first#49, valueSet#50]
+Results [7]: [station_id#30, first#51, valueSet#52, first#53, valueSet#54, first#55, valueSet#56]
+
+(13) Exchange
+Input [7]: [station_id#30, first#51, valueSet#52, first#53, valueSet#54, first#55, valueSet#56]
+Arguments: hashpartitioning(station_id#30, 16), ENSURE_REQUIREMENTS, [plan_id=247]
+
+(14) Sort [codegen id : 2]
+Input [7]: [station_id#30, first#51, valueSet#52, first#53, valueSet#54, first#55, valueSet#56]
+Arguments: [station_id#30 ASC NULLS FIRST], false, 0
+
+(15) SortAggregate
+Input [7]: [station_id#30, first#51, valueSet#52, first#53, valueSet#54, first#55, valueSet#56]
+Keys [1]: [station_id#30]
+Functions [3]: [first(station_name#31, false), first(lat#32, false), first(lng#33, false)]
+Aggregate Attributes [3]: [first(station_name#31)()#39, first(lat#32)()#41, first(lng#33)()#43]
+Results [4]: [station_id#30, first(station_name#31)()#39 AS station_name#40, first(lat#32)()#41 AS lat#42, first(lng#33)()#43 AS lng#44]
+
+(16) Filter [codegen id : 1]
+Input [1]: [station_id#30]
+Condition : isnotnull(station_id#30)
+
+(17) BroadcastExchange
+Input [1]: [station_id#30]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, false]),false), [plan_id=208]
+
+(18) BroadcastHashJoin [codegen id : 2]
+Left keys [1]: [start_station_id#197]
+Right keys [1]: [station_id#30]
+Join type: Inner
+Join condition: None
+
+(19) Project [codegen id : 2]
+Output: []
+Input [2]: [start_station_id#197, station_id#30]
+
+(20) HashAggregate [codegen id : 2]
+Input: []
+Keys: []
+Functions [1]: [partial_count(1)]
+Aggregate Attributes [1]: [count#442L]
+Results [1]: [count#443L]
+
+(21) Exchange
+Input [1]: [count#443L]
+Arguments: SinglePartition, ENSURE_REQUIREMENTS, [plan_id=214]
+
+(22) HashAggregate [codegen id : 3]
+Input [1]: [count#443L]
+Keys: []
+Functions [1]: [count(1)]
+Aggregate Attributes [1]: [count(1)#354L]
+Results [1]: [count(1)#354L AS count(1)#360L]

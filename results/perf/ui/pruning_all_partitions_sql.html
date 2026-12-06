@@ -1,0 +1,207 @@
+<!DOCTYPE html><html>
+      <head>
+        <meta http-equiv="Content-type" content="text/html; charset=utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="/static/bootstrap.min.css" type="text/css"/><link rel="stylesheet" href="/static/vis-timeline-graph2d.min.css" type="text/css"/><link rel="stylesheet" href="/static/webui.css" type="text/css"/><link rel="stylesheet" href="/static/timeline-view.css" type="text/css"/><script src="/static/sorttable.js"></script><script src="/static/jquery-3.5.1.min.js"></script><script src="/static/vis-timeline-graph2d.min.js"></script><script src="/static/bootstrap.bundle.min.js"></script><script src="/static/initialize-tooltips.js"></script><script src="/static/table.js"></script><script src="/static/timeline-view.js"></script><script src="/static/log-view.js"></script><script src="/static/webui.js"></script><script>setUIRoot('')</script>
+        <script>setAppBasePath('')</script>
+        
+        
+        <link rel="shortcut icon" href="/static/spark-logo-77x50px-hd.png"></link>
+        <title>citibike-experiments-f3-02 - SQL / DataFrame</title>
+      </head>
+      <body>
+        <nav class="navbar navbar-expand-md navbar-light bg-light mb-4">
+          <div class="navbar-header">
+            <div class="navbar-brand">
+              <a href="/">
+                <img src="/static/spark-logo-77x50px-hd.png"/>
+                <span class="version">3.5.1</span>
+              </a>
+            </div>
+          </div>
+          <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+          </button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav mr-auto"><li class="nav-item">
+        <a class="nav-link" href="/jobs/">Jobs</a>
+      </li><li class="nav-item">
+        <a class="nav-link" href="/stages/">Stages</a>
+      </li><li class="nav-item">
+        <a class="nav-link" href="/storage/">Storage</a>
+      </li><li class="nav-item">
+        <a class="nav-link" href="/environment/">Environment</a>
+      </li><li class="nav-item">
+        <a class="nav-link" href="/executors/">Executors</a>
+      </li><li class="nav-item active">
+        <a class="nav-link" href="/SQL/">SQL / DataFrame</a>
+      </li></ul>
+            <span class="navbar-text navbar-right d-none d-md-block">
+              <strong title="citibike-experiments-f3-02" class="text-nowrap">citibike-experiments-f3-02</strong>
+              <span class="text-nowrap">application UI</span>
+            </span>
+          </div>
+        </nav>
+        <div class="container-fluid">
+          <div class="row">
+            <div class="col-12">
+              <h3 style="vertical-align: bottom; white-space: nowrap; overflow: hidden;
+                text-overflow: ellipsis;">
+                SQL / DataFrame
+                
+              </h3>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-12">
+              <div>
+        <ul class="list-unstyled">
+          
+          <li>
+                <a href="#completed"><strong>Completed Queries:</strong></a>
+                1
+              </li>
+          
+        </ul>
+      </div><span id="completed" class="collapse-aggregated-completedExecutions collapse-table" onClick="collapseTable('collapse-aggregated-completedExecutions',
+                'aggregated-completedExecutions')">
+            <h4>
+              <span class="collapse-table-arrow arrow-open"></span>
+              <a>Completed Queries (1)</a>
+            </h4>
+          </span><div class="aggregated-completedExecutions collapsible-table">
+              <div>
+        <div>
+      <div>
+        <form id="form-completed-table-top-page" method="get" action="/SQL/?&completed.sort=ID&completed.desc=true#completed" class="form-inline float-right justify-content-end" style="margin-bottom: 0px;">
+          <input type="hidden" name="completed.sort" value="ID"/><input type="hidden" name="completed.desc" value="true"/>
+          <label>1 Pages. Jump to</label>
+          <input type="text" name="completed.page" id="form-completed-table-top-page-no" value="1" class="col-1 form-control"/>
+
+          <label>. Show </label>
+          <input type="text" id="form-completed-table-top-page-size" name="completed.pageSize" value="100" class="col-1 form-control"/>
+          <label>items in a page.</label>
+
+          <button type="submit" class="btn btn-spark">Go</button>
+        </form>
+      </div>
+      <div>
+        <span style="float: left; padding-top: 4px; padding-right: 4px;">Page: </span>
+        <ul class="pagination">
+          
+          
+          <li class="page-item disabled"><a href="#" class="page-link">1</a></li>
+          
+          
+        </ul>
+      </div>
+    </div>
+        <table class="table table-bordered table-sm table-striped table-head-clickable table-cell-width-limited" id="completed-table">
+          <thead>
+      <tr><th>
+            <a href="/SQL/?&completed.sort=ID&completed.desc=false&completed.pageSize=100#completed">
+              <span data-toggle="tooltip" data-placement="top" title="">
+                ID&nbsp;&#x25BE;
+              </span>
+            </a>
+          </th><th>
+              <a href="/SQL/?&completed.sort=Description&completed.pageSize=100#completed">
+                <span data-toggle="tooltip" data-placement="top" title="">
+                  Description
+                </span>
+              </a>
+            </th><th>
+              <a href="/SQL/?&completed.sort=Submitted&completed.pageSize=100#completed">
+                <span data-toggle="tooltip" data-placement="top" title="">
+                  Submitted
+                </span>
+              </a>
+            </th><th>
+              <a href="/SQL/?&completed.sort=Duration&completed.pageSize=100#completed">
+                <span data-toggle="tooltip" data-placement="top" title="Time from query submission to completion (or if still executing, time since submission)">
+                  Duration
+                </span>
+              </a>
+            </th><th>
+              <a href="/SQL/?&completed.sort=Job+IDs&completed.pageSize=100#completed">
+                <span data-toggle="tooltip" data-placement="top" title="">
+                  Job IDs
+                </span>
+              </a>
+            </th></tr>
+    </thead>
+          <tbody>
+            <tr>
+        <td>
+          0
+        </td>
+        <td>
+          <div><a href="/SQL/execution/?id=0" class="description-input">
+        F3-02|pruning_all_partitions</a><span onclick="this.parentNode.querySelector('.stage-details').classList.toggle('collapsed')" class="expand-details">
+        +details
+      </span><div class="stage-details collapsed">
+        <pre>F3-02|pruning_all_partitions<br></br>org.apache.spark.sql.Dataset.collectToPython(Dataset.scala:4145)
+java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+java.base/java.lang.reflect.Method.invoke(Method.java:569)
+py4j.reflection.MethodInvoker.invoke(MethodInvoker.java:244)
+py4j.reflection.ReflectionEngine.invoke(ReflectionEngine.java:374)
+py4j.Gateway.invoke(Gateway.java:282)
+py4j.commands.AbstractCommand.invokeMethod(AbstractCommand.java:132)
+py4j.commands.CallCommand.execute(CallCommand.java:79)
+py4j.ClientServerConnection.waitForCommands(ClientServerConnection.java:182)
+py4j.ClientServerConnection.run(ClientServerConnection.java:106)
+java.base/java.lang.Thread.run(Thread.java:840)</pre>
+      </div></div>
+        </td>
+        <td sorttable_customkey="1796589551103">
+          2026/12/06 15:39:11
+        </td>
+        <td sorttable_customkey="2387">
+          2 s
+        </td>
+        
+        <td>
+            <a href="/jobs/job/?id=3">[3]</a><a href="/jobs/job/?id=4">[4]</a><a href="/jobs/job/?id=5">[5]</a><a href="/jobs/job/?id=6">[6]</a>
+          </td>
+        
+        
+        
+      </tr>
+          </tbody>
+        </table>
+        <div>
+      <div>
+        <form id="form-completed-table-bottom-page" method="get" action="/SQL/?&completed.sort=ID&completed.desc=true#completed" class="form-inline float-right justify-content-end" style="margin-bottom: 0px;">
+          <input type="hidden" name="completed.sort" value="ID"/><input type="hidden" name="completed.desc" value="true"/>
+          <label>1 Pages. Jump to</label>
+          <input type="text" name="completed.page" id="form-completed-table-bottom-page-no" value="1" class="col-1 form-control"/>
+
+          <label>. Show </label>
+          <input type="text" id="form-completed-table-bottom-page-size" name="completed.pageSize" value="100" class="col-1 form-control"/>
+          <label>items in a page.</label>
+
+          <button type="submit" class="btn btn-spark">Go</button>
+        </form>
+      </div>
+      <div>
+        <span style="float: left; padding-top: 4px; padding-right: 4px;">Page: </span>
+        <ul class="pagination">
+          
+          
+          <li class="page-item disabled"><a href="#" class="page-link">1</a></li>
+          
+          
+        </ul>
+      </div>
+    </div>
+      </div>
+            </div><script>
+        function clickDetail(details) {
+          details.parentNode.querySelector('.stage-details').classList.toggle('collapsed')
+        }
+      </script>
+            </div>
+          </div>
+        </div>
+      </body>
+    </html>

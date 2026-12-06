@@ -1,0 +1,2421 @@
+<!DOCTYPE html><html>
+      <head>
+        <meta http-equiv="Content-type" content="text/html; charset=utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="/static/bootstrap.min.css" type="text/css"/><link rel="stylesheet" href="/static/vis-timeline-graph2d.min.css" type="text/css"/><link rel="stylesheet" href="/static/webui.css" type="text/css"/><link rel="stylesheet" href="/static/timeline-view.css" type="text/css"/><script src="/static/sorttable.js"></script><script src="/static/jquery-3.5.1.min.js"></script><script src="/static/vis-timeline-graph2d.min.js"></script><script src="/static/bootstrap.bundle.min.js"></script><script src="/static/initialize-tooltips.js"></script><script src="/static/table.js"></script><script src="/static/timeline-view.js"></script><script src="/static/log-view.js"></script><script src="/static/webui.js"></script><script>setUIRoot('')</script>
+        <script>setAppBasePath('')</script>
+        
+        
+        <link rel="shortcut icon" href="/static/spark-logo-77x50px-hd.png"></link>
+        <title>citibike-experiments-f3-02 - Spark Jobs</title>
+      </head>
+      <body>
+        <nav class="navbar navbar-expand-md navbar-light bg-light mb-4">
+          <div class="navbar-header">
+            <div class="navbar-brand">
+              <a href="/">
+                <img src="/static/spark-logo-77x50px-hd.png"/>
+                <span class="version">3.5.1</span>
+              </a>
+            </div>
+          </div>
+          <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+          </button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav mr-auto"><li class="nav-item active">
+        <a class="nav-link" href="/jobs/">Jobs</a>
+      </li><li class="nav-item">
+        <a class="nav-link" href="/stages/">Stages</a>
+      </li><li class="nav-item">
+        <a class="nav-link" href="/storage/">Storage</a>
+      </li><li class="nav-item">
+        <a class="nav-link" href="/environment/">Environment</a>
+      </li><li class="nav-item">
+        <a class="nav-link" href="/executors/">Executors</a>
+      </li><li class="nav-item">
+        <a class="nav-link" href="/SQL/">SQL / DataFrame</a>
+      </li></ul>
+            <span class="navbar-text navbar-right d-none d-md-block">
+              <strong title="citibike-experiments-f3-02" class="text-nowrap">citibike-experiments-f3-02</strong>
+              <span class="text-nowrap">application UI</span>
+            </span>
+          </div>
+        </nav>
+        <div class="container-fluid">
+          <div class="row">
+            <div class="col-12">
+              <h3 style="vertical-align: bottom; white-space: nowrap; overflow: hidden;
+                text-overflow: ellipsis;">
+                Spark Jobs
+                <sup>
+      (<a data-toggle="tooltip" data-placement="top" title="A job is triggered by an action, like count() or saveAsTextFile(). Click on a job to see information about the stages of tasks inside it.">?</a>)
+    </sup>
+              </h3>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-12">
+              <div>
+        <ul class="list-unstyled">
+          <li>
+
+            <strong>User:</strong>
+            student
+          </li>
+          <li>
+            <strong>Total Uptime:</strong>
+            2.8 min
+          </li>
+          <li>
+            <strong>Scheduling Mode: </strong>
+            FIFO
+          </li>
+          
+          <li id="completed-summary">
+                <a href="#completed"><strong>Completed Jobs:</strong></a>
+                50
+              </li>
+          
+        </ul>
+      </div><span class="expand-application-timeline">
+      <span class="expand-application-timeline-arrow arrow-closed"></span>
+      <a data-toggle="tooltip" title="Shows when jobs started and ended and when executors joined or left. Drag to scroll.
+       Click Enable Zooming and use mouse wheel to zoom in/out." data-placement="top">
+        Event Timeline
+      </a>
+    </span><div id="application-timeline" class="collapsed">
+      
+      
+      <div class="control-panel">
+        <div id="application-timeline-zoom-lock">
+          <input type="checkbox"></input>
+          <span>Enable zooming</span>
+        </div>
+      </div>
+    </div><script type="text/javascript">
+      drawApplicationTimeline(
+[
+  {
+    'id': 'executors',
+    'content': '<div>Executors</div><div class="legend-area"><svg width="150px" height="55px">      <rect class="executor-added-legend" x="5px" y="5px" width="20px" height="15px" rx="2px" ry="2px"></rect>      <text x="35px" y="17px">Added</text>      <rect class="executor-removed-legend" x="5px" y="30px" width="20px" height="15px" rx="2px" ry="2px"></rect>      <text x="35px" y="42px">Removed</text>    </svg></div>',
+  },
+  {
+    'id': 'jobs',
+    'content': '<div>Jobs</div><div class="legend-area"><svg width="150px" height="85px">      <rect class="succeeded-job-legend" x="5px" y="5px" width="20px" height="15px" rx="2px" ry="2px"></rect>      <text x="35px" y="17px">Succeeded</text>      <rect class="failed-job-legend" x="5px" y="30px" width="20px" height="15px" rx="2px" ry="2px"></rect>      <text x="35px" y="42px">Failed</text>      <rect class="running-job-legend" x="5px" y="55px" width="20px" height="15px" rx="2px" ry="2px"></rect>      <text x="35px" y="67px">Running</text>    </svg></div>',
+  }
+]
+        ,[
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1796589641016),
+  'end': new Date(1796589641396),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="parquet at NativeMethodAccessorImpl.java:0 (Job 0)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/12/06 15:40:41' +
+     '<br>Completed: 2026/12/06 15:40:41">' +
+    'parquet at NativeMethodAccessorImpl.java:0 (Job 0)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1796589642718),
+  'end': new Date(1796589645870),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="javaToPython at NativeMethodAccessorImpl.java:0 (Job 2)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/12/06 15:40:42' +
+     '<br>Completed: 2026/12/06 15:40:45">' +
+    'javaToPython at NativeMethodAccessorImpl.java:0 (Job 2)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1796589642683),
+  'end': new Date(1796589645915),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="javaToPython at NativeMethodAccessorImpl.java:0 (Job 1)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/12/06 15:40:42' +
+     '<br>Completed: 2026/12/06 15:40:45">' +
+    'javaToPython at NativeMethodAccessorImpl.java:0 (Job 1)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1796589646154),
+  'end': new Date(1796589646539),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="F3-02|csv_parquet_jan_parquet_r1 (Job 3)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/12/06 15:40:46' +
+     '<br>Completed: 2026/12/06 15:40:46">' +
+    'F3-02|csv_parquet_jan_parquet_r1 (Job 3)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1796589646188),
+  'end': new Date(1796589646557),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="F3-02|csv_parquet_jan_parquet_r1 (Job 4)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/12/06 15:40:46' +
+     '<br>Completed: 2026/12/06 15:40:46">' +
+    'F3-02|csv_parquet_jan_parquet_r1 (Job 4)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1796589646636),
+  'end': new Date(1796589646731),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="F3-02|csv_parquet_jan_parquet_r1 (Job 5)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/12/06 15:40:46' +
+     '<br>Completed: 2026/12/06 15:40:46">' +
+    'F3-02|csv_parquet_jan_parquet_r1 (Job 5)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1796589646756),
+  'end': new Date(1796589646776),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="F3-02|csv_parquet_jan_parquet_r1 (Job 6)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/12/06 15:40:46' +
+     '<br>Completed: 2026/12/06 15:40:46">' +
+    'F3-02|csv_parquet_jan_parquet_r1 (Job 6)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1796589646828),
+  'end': new Date(1796589646850),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title=" (Job 7)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/12/06 15:40:46' +
+     '<br>Completed: 2026/12/06 15:40:46">' +
+    ' (Job 7)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1796589647065),
+  'end': new Date(1796589649092),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title=" (Job 8)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/12/06 15:40:47' +
+     '<br>Completed: 2026/12/06 15:40:49">' +
+    ' (Job 8)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1796589647086),
+  'end': new Date(1796589649118),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title=" (Job 9)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/12/06 15:40:47' +
+     '<br>Completed: 2026/12/06 15:40:49">' +
+    ' (Job 9)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1796589649193),
+  'end': new Date(1796589649360),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="F3-02|csv_parquet_jan_parquet_r2 (Job 10)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/12/06 15:40:49' +
+     '<br>Completed: 2026/12/06 15:40:49">' +
+    'F3-02|csv_parquet_jan_parquet_r2 (Job 10)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1796589649210),
+  'end': new Date(1796589649377),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="F3-02|csv_parquet_jan_parquet_r2 (Job 11)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/12/06 15:40:49' +
+     '<br>Completed: 2026/12/06 15:40:49">' +
+    'F3-02|csv_parquet_jan_parquet_r2 (Job 11)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1796589649400),
+  'end': new Date(1796589649425),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="F3-02|csv_parquet_jan_parquet_r2 (Job 12)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/12/06 15:40:49' +
+     '<br>Completed: 2026/12/06 15:40:49">' +
+    'F3-02|csv_parquet_jan_parquet_r2 (Job 12)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1796589649439),
+  'end': new Date(1796589649447),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="F3-02|csv_parquet_jan_parquet_r2 (Job 13)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/12/06 15:40:49' +
+     '<br>Completed: 2026/12/06 15:40:49">' +
+    'F3-02|csv_parquet_jan_parquet_r2 (Job 13)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1796589650010),
+  'end': new Date(1796589650058),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title=" (Job 14)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/12/06 15:40:50' +
+     '<br>Completed: 2026/12/06 15:40:50">' +
+    ' (Job 14)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1796589650379),
+  'end': new Date(1796589654255),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title=" (Job 15)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/12/06 15:40:50' +
+     '<br>Completed: 2026/12/06 15:40:54">' +
+    ' (Job 15)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1796589654280),
+  'end': new Date(1796589655611),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title=" (Job 17)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/12/06 15:40:54' +
+     '<br>Completed: 2026/12/06 15:40:55">' +
+    ' (Job 17)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1796589650398),
+  'end': new Date(1796589655682),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title=" (Job 16)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/12/06 15:40:50' +
+     '<br>Completed: 2026/12/06 15:40:55">' +
+    ' (Job 16)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1796589655692),
+  'end': new Date(1796589655726),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title=" (Job 18)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/12/06 15:40:55' +
+     '<br>Completed: 2026/12/06 15:40:55">' +
+    ' (Job 18)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1796589655825),
+  'end': new Date(1796589657192),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="F3-02|csv_parquet_jan_csv_r1 (Job 19)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/12/06 15:40:55' +
+     '<br>Completed: 2026/12/06 15:40:57">' +
+    'F3-02|csv_parquet_jan_csv_r1 (Job 19)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1796589655860),
+  'end': new Date(1796589657921),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="F3-02|csv_parquet_jan_csv_r1 (Job 20)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/12/06 15:40:55' +
+     '<br>Completed: 2026/12/06 15:40:57">' +
+    'F3-02|csv_parquet_jan_csv_r1 (Job 20)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1796589657214),
+  'end': new Date(1796589657930),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="F3-02|csv_parquet_jan_csv_r1 (Job 21)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/12/06 15:40:57' +
+     '<br>Completed: 2026/12/06 15:40:57">' +
+    'F3-02|csv_parquet_jan_csv_r1 (Job 21)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1796589657937),
+  'end': new Date(1796589657961),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="F3-02|csv_parquet_jan_csv_r1 (Job 22)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/12/06 15:40:57' +
+     '<br>Completed: 2026/12/06 15:40:57">' +
+    'F3-02|csv_parquet_jan_csv_r1 (Job 22)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1796589657990),
+  'end': new Date(1796589658030),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="F3-02|csv_parquet_jan_csv_r1 (Job 23)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/12/06 15:40:57' +
+     '<br>Completed: 2026/12/06 15:40:58">' +
+    'F3-02|csv_parquet_jan_csv_r1 (Job 23)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1796589658055),
+  'end': new Date(1796589658069),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="F3-02|csv_parquet_jan_csv_r1 (Job 24)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/12/06 15:40:58' +
+     '<br>Completed: 2026/12/06 15:40:58">' +
+    'F3-02|csv_parquet_jan_csv_r1 (Job 24)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1796589658127),
+  'end': new Date(1796589658135),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title=" (Job 25)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/12/06 15:40:58' +
+     '<br>Completed: 2026/12/06 15:40:58">' +
+    ' (Job 25)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1796589658384),
+  'end': new Date(1796589661339),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title=" (Job 26)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/12/06 15:40:58' +
+     '<br>Completed: 2026/12/06 15:41:01">' +
+    ' (Job 26)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1796589661353),
+  'end': new Date(1796589662589),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title=" (Job 28)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/12/06 15:41:01' +
+     '<br>Completed: 2026/12/06 15:41:02">' +
+    ' (Job 28)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1796589658405),
+  'end': new Date(1796589662693),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title=" (Job 27)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/12/06 15:40:58' +
+     '<br>Completed: 2026/12/06 15:41:02">' +
+    ' (Job 27)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1796589662703),
+  'end': new Date(1796589662728),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title=" (Job 29)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/12/06 15:41:02' +
+     '<br>Completed: 2026/12/06 15:41:02">' +
+    ' (Job 29)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1796589662796),
+  'end': new Date(1796589664152),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="F3-02|csv_parquet_jan_csv_r2 (Job 30)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/12/06 15:41:02' +
+     '<br>Completed: 2026/12/06 15:41:04">' +
+    'F3-02|csv_parquet_jan_csv_r2 (Job 30)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1796589662816),
+  'end': new Date(1796589664876),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="F3-02|csv_parquet_jan_csv_r2 (Job 31)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/12/06 15:41:02' +
+     '<br>Completed: 2026/12/06 15:41:04">' +
+    'F3-02|csv_parquet_jan_csv_r2 (Job 31)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1796589664165),
+  'end': new Date(1796589664876),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="F3-02|csv_parquet_jan_csv_r2 (Job 32)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/12/06 15:41:04' +
+     '<br>Completed: 2026/12/06 15:41:04">' +
+    'F3-02|csv_parquet_jan_csv_r2 (Job 32)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1796589664891),
+  'end': new Date(1796589664909),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="F3-02|csv_parquet_jan_csv_r2 (Job 33)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/12/06 15:41:04' +
+     '<br>Completed: 2026/12/06 15:41:04">' +
+    'F3-02|csv_parquet_jan_csv_r2 (Job 33)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1796589664928),
+  'end': new Date(1796589664946),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="F3-02|csv_parquet_jan_csv_r2 (Job 34)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/12/06 15:41:04' +
+     '<br>Completed: 2026/12/06 15:41:04">' +
+    'F3-02|csv_parquet_jan_csv_r2 (Job 34)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1796589664961),
+  'end': new Date(1796589664972),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="F3-02|csv_parquet_jan_csv_r2 (Job 35)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/12/06 15:41:04' +
+     '<br>Completed: 2026/12/06 15:41:04">' +
+    'F3-02|csv_parquet_jan_csv_r2 (Job 35)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1796589665015),
+  'end': new Date(1796589665037),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title=" (Job 36)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/12/06 15:41:05' +
+     '<br>Completed: 2026/12/06 15:41:05">' +
+    ' (Job 36)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1796589665217),
+  'end': new Date(1796589677987),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title=" (Job 37)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/12/06 15:41:05' +
+     '<br>Completed: 2026/12/06 15:41:17">' +
+    ' (Job 37)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1796589665229),
+  'end': new Date(1796589690445),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title=" (Job 38)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/12/06 15:41:05' +
+     '<br>Completed: 2026/12/06 15:41:30">' +
+    ' (Job 38)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1796589690660),
+  'end': new Date(1796589691485),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="F3-02|csv_parquet_all_parquet_r1 (Job 39)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/12/06 15:41:30' +
+     '<br>Completed: 2026/12/06 15:41:31">' +
+    'F3-02|csv_parquet_all_parquet_r1 (Job 39)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1796589690674),
+  'end': new Date(1796589692224),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="F3-02|csv_parquet_all_parquet_r1 (Job 40)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/12/06 15:41:30' +
+     '<br>Completed: 2026/12/06 15:41:32">' +
+    'F3-02|csv_parquet_all_parquet_r1 (Job 40)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1796589692244),
+  'end': new Date(1796589692315),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="F3-02|csv_parquet_all_parquet_r1 (Job 41)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/12/06 15:41:32' +
+     '<br>Completed: 2026/12/06 15:41:32">' +
+    'F3-02|csv_parquet_all_parquet_r1 (Job 41)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1796589692329),
+  'end': new Date(1796589692336),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="F3-02|csv_parquet_all_parquet_r1 (Job 42)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/12/06 15:41:32' +
+     '<br>Completed: 2026/12/06 15:41:32">' +
+    'F3-02|csv_parquet_all_parquet_r1 (Job 42)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1796589692905),
+  'end': new Date(1796589692914),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title=" (Job 43)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/12/06 15:41:32' +
+     '<br>Completed: 2026/12/06 15:41:32">' +
+    ' (Job 43)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1796589693224),
+  'end': new Date(1796589729880),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title=" (Job 44)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/12/06 15:41:33' +
+     '<br>Completed: 2026/12/06 15:42:09">' +
+    ' (Job 44)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1796589693249),
+  'end': new Date(1796589761330),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title=" (Job 45)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/12/06 15:41:33' +
+     '<br>Completed: 2026/12/06 15:42:41">' +
+    ' (Job 45)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1796589761400),
+  'end': new Date(1796589783386),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="F3-02|csv_parquet_all_csv_r1 (Job 46)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/12/06 15:42:41' +
+     '<br>Completed: 2026/12/06 15:43:03">' +
+    'F3-02|csv_parquet_all_csv_r1 (Job 46)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1796589761424),
+  'end': new Date(1796589806365),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="F3-02|csv_parquet_all_csv_r1 (Job 47)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/12/06 15:42:41' +
+     '<br>Completed: 2026/12/06 15:43:26">' +
+    'F3-02|csv_parquet_all_csv_r1 (Job 47)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1796589806402),
+  'end': new Date(1796589806575),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="F3-02|csv_parquet_all_csv_r1 (Job 48)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/12/06 15:43:26' +
+     '<br>Completed: 2026/12/06 15:43:26">' +
+    'F3-02|csv_parquet_all_csv_r1 (Job 48)</div>'
+}
+         ,
+{
+  'className': 'job application-timeline-object succeeded',
+  'group': 'jobs',
+  'start': new Date(1796589806586),
+  'end': new Date(1796589806592),
+  'content': '<div class="application-timeline-content"' +
+     'data-html="true" data-placement="top" data-toggle="tooltip"' +
+     'data-title="F3-02|csv_parquet_all_csv_r1 (Job 49)<br>' +
+     'Status: SUCCEEDED<br>' +
+     'Submitted: 2026/12/06 15:43:26' +
+     '<br>Completed: 2026/12/06 15:43:26">' +
+    'F3-02|csv_parquet_all_csv_r1 (Job 49)</div>'
+}
+         ,
+{
+  'className': 'executor added',
+  'group': 'executors',
+  'start': new Date(1796589639914),
+  'content': '<div class="executor-event-content"' +
+    'data-toggle="tooltip" data-placement="top"' +
+    'data-title="Executor driver<br>' +
+    'Added at 2026/12/06 15:40:39"' +
+    'data-html="true">Executor driver added</div>'
+}
+         ], 1796589639362, -300);
+    </script><span id="completed" class="collapse-aggregated-completedJobs collapse-table" onClick="collapseTable('collapse-aggregated-completedJobs','aggregated-completedJobs')">
+          <h4>
+            <span class="collapse-table-arrow arrow-open"></span>
+            <a>Completed Jobs (50)</a>
+          </h4>
+        </span><div class="aggregated-completedJobs collapsible-table">
+          <div>
+        <div>
+      <div>
+        <form id="form-completedJob-table-top-page" method="get" action="/jobs/?&completedJob.sort=Job+Id&completedJob.desc=true#completed" class="form-inline float-right justify-content-end" style="margin-bottom: 0px;">
+          <input type="hidden" name="completedJob.sort" value="Job Id"/><input type="hidden" name="completedJob.desc" value="true"/>
+          <label>1 Pages. Jump to</label>
+          <input type="text" name="completedJob.page" id="form-completedJob-table-top-page-no" value="1" class="col-1 form-control"/>
+
+          <label>. Show </label>
+          <input type="text" id="form-completedJob-table-top-page-size" name="completedJob.pageSize" value="100" class="col-1 form-control"/>
+          <label>items in a page.</label>
+
+          <button type="submit" class="btn btn-spark">Go</button>
+        </form>
+      </div>
+      <div>
+        <span style="float: left; padding-top: 4px; padding-right: 4px;">Page: </span>
+        <ul class="pagination">
+          
+          
+          <li class="page-item disabled"><a href="#" class="page-link">1</a></li>
+          
+          
+        </ul>
+      </div>
+    </div>
+        <table class="table table-bordered table-sm table-striped table-head-clickable table-cell-width-limited" id="completedJob-table">
+          <thead>
+      <tr><th>
+            <a href="/jobs/?&completedJob.sort=Job+Id&completedJob.desc=false&completedJob.pageSize=100#completed">
+              <span data-toggle="tooltip" data-placement="top" title="">
+                Job Id&nbsp;&#x25BE;
+              </span>
+            </a>
+          </th><th>
+              <a href="/jobs/?&completedJob.sort=Description&completedJob.pageSize=100#completed">
+                <span data-toggle="tooltip" data-placement="top" title="">
+                  Description
+                </span>
+              </a>
+            </th><th>
+              <a href="/jobs/?&completedJob.sort=Submitted&completedJob.pageSize=100#completed">
+                <span data-toggle="tooltip" data-placement="top" title="">
+                  Submitted
+                </span>
+              </a>
+            </th><th>
+              <a href="/jobs/?&completedJob.sort=Duration&completedJob.pageSize=100#completed">
+                <span data-toggle="tooltip" data-placement="top" title="Elapsed time since the job was submitted until execution completion of all its stages.">
+                  Duration
+                </span>
+              </a>
+            </th><th>
+              <span data-toggle="tooltip" data-placement="top" title="">
+                Stages: Succeeded/Total
+              </span>
+            </th><th>
+              <span data-toggle="tooltip" data-placement="top" title="">
+                Tasks (for all stages): Succeeded/Total
+              </span>
+            </th></tr>
+    </thead>
+          <tbody>
+            <tr id="job-49">
+      <td>
+        49 
+      </td>
+      <td>
+        <span class="description-input">F3-02|csv_parquet_all_csv_r1</span> 
+        <a href="/jobs/job/?id=49" class="name-link">first at /work/src/experiments.py:286</a>
+      </td>
+      <td>
+        2026/12/06 15:43:26
+      </td>
+      <td>6 ms</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        (3 skipped)
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        1/1
+        
+        
+        (59 skipped)
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-48">
+      <td>
+        48 
+      </td>
+      <td>
+        <span class="description-input">F3-02|csv_parquet_all_csv_r1</span> 
+        <a href="/jobs/job/?id=48" class="name-link">first at /work/src/experiments.py:286</a>
+      </td>
+      <td>
+        2026/12/06 15:43:26
+      </td>
+      <td>0.2 s</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        (2 skipped)
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        1/1
+        
+        
+        (58 skipped)
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-47">
+      <td>
+        47 
+      </td>
+      <td>
+        <span class="description-input">F3-02|csv_parquet_all_csv_r1</span> 
+        <a href="/jobs/job/?id=47" class="name-link">first at /work/src/experiments.py:286</a>
+      </td>
+      <td>
+        2026/12/06 15:42:41
+      </td>
+      <td>45 s</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        29/29
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-46">
+      <td>
+        46 
+      </td>
+      <td>
+        <span class="description-input">F3-02|csv_parquet_all_csv_r1</span> 
+        <a href="/jobs/job/?id=46" class="name-link">first at /work/src/experiments.py:286</a>
+      </td>
+      <td>
+        2026/12/06 15:42:41
+      </td>
+      <td>22 s</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        29/29
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-45">
+      <td>
+        45 
+      </td>
+      <td>
+        <span class="description-input"/> 
+        <a href="/jobs/job/?id=45" class="name-link">javaToPython at NativeMethodAccessorImpl.java:0</a>
+      </td>
+      <td>
+        2026/12/06 15:41:33
+      </td>
+      <td>1.1 min</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        29/29
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-44">
+      <td>
+        44 
+      </td>
+      <td>
+        <span class="description-input"/> 
+        <a href="/jobs/job/?id=44" class="name-link">javaToPython at NativeMethodAccessorImpl.java:0</a>
+      </td>
+      <td>
+        2026/12/06 15:41:33
+      </td>
+      <td>37 s</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        29/29
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-43">
+      <td>
+        43 
+      </td>
+      <td>
+        <span class="description-input"/> 
+        <a href="/jobs/job/?id=43" class="name-link">csv at NativeMethodAccessorImpl.java:0</a>
+      </td>
+      <td>
+        2026/12/06 15:41:32
+      </td>
+      <td>9 ms</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        1/1
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-42">
+      <td>
+        42 
+      </td>
+      <td>
+        <span class="description-input">F3-02|csv_parquet_all_parquet_r1</span> 
+        <a href="/jobs/job/?id=42" class="name-link">first at /work/src/experiments.py:286</a>
+      </td>
+      <td>
+        2026/12/06 15:41:32
+      </td>
+      <td>7 ms</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        (3 skipped)
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        1/1
+        
+        
+        (17 skipped)
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-41">
+      <td>
+        41 
+      </td>
+      <td>
+        <span class="description-input">F3-02|csv_parquet_all_parquet_r1</span> 
+        <a href="/jobs/job/?id=41" class="name-link">first at /work/src/experiments.py:286</a>
+      </td>
+      <td>
+        2026/12/06 15:41:32
+      </td>
+      <td>71 ms</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        (2 skipped)
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        1/1
+        
+        
+        (16 skipped)
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-40">
+      <td>
+        40 
+      </td>
+      <td>
+        <span class="description-input">F3-02|csv_parquet_all_parquet_r1</span> 
+        <a href="/jobs/job/?id=40" class="name-link">first at /work/src/experiments.py:286</a>
+      </td>
+      <td>
+        2026/12/06 15:41:30
+      </td>
+      <td>2 s</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        8/8
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-39">
+      <td>
+        39 
+      </td>
+      <td>
+        <span class="description-input">F3-02|csv_parquet_all_parquet_r1</span> 
+        <a href="/jobs/job/?id=39" class="name-link">first at /work/src/experiments.py:286</a>
+      </td>
+      <td>
+        2026/12/06 15:41:30
+      </td>
+      <td>0.8 s</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        8/8
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-38">
+      <td>
+        38 
+      </td>
+      <td>
+        <span class="description-input"/> 
+        <a href="/jobs/job/?id=38" class="name-link">javaToPython at NativeMethodAccessorImpl.java:0</a>
+      </td>
+      <td>
+        2026/12/06 15:41:05
+      </td>
+      <td>25 s</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        8/8
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-37">
+      <td>
+        37 
+      </td>
+      <td>
+        <span class="description-input"/> 
+        <a href="/jobs/job/?id=37" class="name-link">javaToPython at NativeMethodAccessorImpl.java:0</a>
+      </td>
+      <td>
+        2026/12/06 15:41:05
+      </td>
+      <td>13 s</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        8/8
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-36">
+      <td>
+        36 
+      </td>
+      <td>
+        <span class="description-input"/> 
+        <a href="/jobs/job/?id=36" class="name-link">parquet at NativeMethodAccessorImpl.java:0</a>
+      </td>
+      <td>
+        2026/12/06 15:41:05
+      </td>
+      <td>22 ms</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        1/1
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-35">
+      <td>
+        35 
+      </td>
+      <td>
+        <span class="description-input">F3-02|csv_parquet_jan_csv_r2</span> 
+        <a href="/jobs/job/?id=35" class="name-link">first at /work/src/experiments.py:286</a>
+      </td>
+      <td>
+        2026/12/06 15:41:04
+      </td>
+      <td>11 ms</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        (5 skipped)
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        1/1
+        
+        
+        (9 skipped)
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-34">
+      <td>
+        34 
+      </td>
+      <td>
+        <span class="description-input">F3-02|csv_parquet_jan_csv_r2</span> 
+        <a href="/jobs/job/?id=34" class="name-link">first at /work/src/experiments.py:286</a>
+      </td>
+      <td>
+        2026/12/06 15:41:04
+      </td>
+      <td>18 ms</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        (4 skipped)
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        1/1
+        
+        
+        (8 skipped)
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-33">
+      <td>
+        33 
+      </td>
+      <td>
+        <span class="description-input">F3-02|csv_parquet_jan_csv_r2</span> 
+        <a href="/jobs/job/?id=33" class="name-link">first at /work/src/experiments.py:286</a>
+      </td>
+      <td>
+        2026/12/06 15:41:04
+      </td>
+      <td>18 ms</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        (1 skipped)
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        1/1
+        
+        
+        (3 skipped)
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-32">
+      <td>
+        32 
+      </td>
+      <td>
+        <span class="description-input">F3-02|csv_parquet_jan_csv_r2</span> 
+        <a href="/jobs/job/?id=32" class="name-link">first at /work/src/experiments.py:286</a>
+      </td>
+      <td>
+        2026/12/06 15:41:04
+      </td>
+      <td>0.7 s</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        (1 skipped)
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        1/1
+        
+        
+        (3 skipped)
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-31">
+      <td>
+        31 
+      </td>
+      <td>
+        <span class="description-input">F3-02|csv_parquet_jan_csv_r2</span> 
+        <a href="/jobs/job/?id=31" class="name-link">first at /work/src/experiments.py:286</a>
+      </td>
+      <td>
+        2026/12/06 15:41:02
+      </td>
+      <td>2 s</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        3/3
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-30">
+      <td>
+        30 
+      </td>
+      <td>
+        <span class="description-input">F3-02|csv_parquet_jan_csv_r2</span> 
+        <a href="/jobs/job/?id=30" class="name-link">first at /work/src/experiments.py:286</a>
+      </td>
+      <td>
+        2026/12/06 15:41:02
+      </td>
+      <td>1 s</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        3/3
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-29">
+      <td>
+        29 
+      </td>
+      <td>
+        <span class="description-input"/> 
+        <a href="/jobs/job/?id=29" class="name-link">javaToPython at NativeMethodAccessorImpl.java:0</a>
+      </td>
+      <td>
+        2026/12/06 15:41:02
+      </td>
+      <td>25 ms</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        (1 skipped)
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        1/1
+        
+        
+        (3 skipped)
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-28">
+      <td>
+        28 
+      </td>
+      <td>
+        <span class="description-input"/> 
+        <a href="/jobs/job/?id=28" class="name-link">javaToPython at NativeMethodAccessorImpl.java:0</a>
+      </td>
+      <td>
+        2026/12/06 15:41:01
+      </td>
+      <td>1 s</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        (1 skipped)
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        1/1
+        
+        
+        (3 skipped)
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-27">
+      <td>
+        27 
+      </td>
+      <td>
+        <span class="description-input"/> 
+        <a href="/jobs/job/?id=27" class="name-link">javaToPython at NativeMethodAccessorImpl.java:0</a>
+      </td>
+      <td>
+        2026/12/06 15:40:58
+      </td>
+      <td>4 s</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        3/3
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-26">
+      <td>
+        26 
+      </td>
+      <td>
+        <span class="description-input"/> 
+        <a href="/jobs/job/?id=26" class="name-link">javaToPython at NativeMethodAccessorImpl.java:0</a>
+      </td>
+      <td>
+        2026/12/06 15:40:58
+      </td>
+      <td>3 s</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        3/3
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-25">
+      <td>
+        25 
+      </td>
+      <td>
+        <span class="description-input"/> 
+        <a href="/jobs/job/?id=25" class="name-link">csv at NativeMethodAccessorImpl.java:0</a>
+      </td>
+      <td>
+        2026/12/06 15:40:58
+      </td>
+      <td>8 ms</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        1/1
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-24">
+      <td>
+        24 
+      </td>
+      <td>
+        <span class="description-input">F3-02|csv_parquet_jan_csv_r1</span> 
+        <a href="/jobs/job/?id=24" class="name-link">first at /work/src/experiments.py:286</a>
+      </td>
+      <td>
+        2026/12/06 15:40:58
+      </td>
+      <td>14 ms</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        (5 skipped)
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        1/1
+        
+        
+        (9 skipped)
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-23">
+      <td>
+        23 
+      </td>
+      <td>
+        <span class="description-input">F3-02|csv_parquet_jan_csv_r1</span> 
+        <a href="/jobs/job/?id=23" class="name-link">first at /work/src/experiments.py:286</a>
+      </td>
+      <td>
+        2026/12/06 15:40:57
+      </td>
+      <td>40 ms</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        (4 skipped)
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        1/1
+        
+        
+        (8 skipped)
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-22">
+      <td>
+        22 
+      </td>
+      <td>
+        <span class="description-input">F3-02|csv_parquet_jan_csv_r1</span> 
+        <a href="/jobs/job/?id=22" class="name-link">first at /work/src/experiments.py:286</a>
+      </td>
+      <td>
+        2026/12/06 15:40:57
+      </td>
+      <td>24 ms</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        (1 skipped)
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        1/1
+        
+        
+        (3 skipped)
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-21">
+      <td>
+        21 
+      </td>
+      <td>
+        <span class="description-input">F3-02|csv_parquet_jan_csv_r1</span> 
+        <a href="/jobs/job/?id=21" class="name-link">first at /work/src/experiments.py:286</a>
+      </td>
+      <td>
+        2026/12/06 15:40:57
+      </td>
+      <td>0.7 s</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        (1 skipped)
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        1/1
+        
+        
+        (3 skipped)
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-20">
+      <td>
+        20 
+      </td>
+      <td>
+        <span class="description-input">F3-02|csv_parquet_jan_csv_r1</span> 
+        <a href="/jobs/job/?id=20" class="name-link">first at /work/src/experiments.py:286</a>
+      </td>
+      <td>
+        2026/12/06 15:40:55
+      </td>
+      <td>2 s</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        3/3
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-19">
+      <td>
+        19 
+      </td>
+      <td>
+        <span class="description-input">F3-02|csv_parquet_jan_csv_r1</span> 
+        <a href="/jobs/job/?id=19" class="name-link">first at /work/src/experiments.py:286</a>
+      </td>
+      <td>
+        2026/12/06 15:40:55
+      </td>
+      <td>1 s</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        3/3
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-18">
+      <td>
+        18 
+      </td>
+      <td>
+        <span class="description-input"/> 
+        <a href="/jobs/job/?id=18" class="name-link">javaToPython at NativeMethodAccessorImpl.java:0</a>
+      </td>
+      <td>
+        2026/12/06 15:40:55
+      </td>
+      <td>34 ms</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        (1 skipped)
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        1/1
+        
+        
+        (3 skipped)
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-17">
+      <td>
+        17 
+      </td>
+      <td>
+        <span class="description-input"/> 
+        <a href="/jobs/job/?id=17" class="name-link">javaToPython at NativeMethodAccessorImpl.java:0</a>
+      </td>
+      <td>
+        2026/12/06 15:40:54
+      </td>
+      <td>1 s</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        (1 skipped)
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        1/1
+        
+        
+        (3 skipped)
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-16">
+      <td>
+        16 
+      </td>
+      <td>
+        <span class="description-input"/> 
+        <a href="/jobs/job/?id=16" class="name-link">javaToPython at NativeMethodAccessorImpl.java:0</a>
+      </td>
+      <td>
+        2026/12/06 15:40:50
+      </td>
+      <td>5 s</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        3/3
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-15">
+      <td>
+        15 
+      </td>
+      <td>
+        <span class="description-input"/> 
+        <a href="/jobs/job/?id=15" class="name-link">javaToPython at NativeMethodAccessorImpl.java:0</a>
+      </td>
+      <td>
+        2026/12/06 15:40:50
+      </td>
+      <td>4 s</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        3/3
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-14">
+      <td>
+        14 
+      </td>
+      <td>
+        <span class="description-input"/> 
+        <a href="/jobs/job/?id=14" class="name-link">csv at NativeMethodAccessorImpl.java:0</a>
+      </td>
+      <td>
+        2026/12/06 15:40:50
+      </td>
+      <td>48 ms</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        1/1
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-13">
+      <td>
+        13 
+      </td>
+      <td>
+        <span class="description-input">F3-02|csv_parquet_jan_parquet_r2</span> 
+        <a href="/jobs/job/?id=13" class="name-link">first at /work/src/experiments.py:286</a>
+      </td>
+      <td>
+        2026/12/06 15:40:49
+      </td>
+      <td>8 ms</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        (3 skipped)
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        1/1
+        
+        
+        (5 skipped)
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-12">
+      <td>
+        12 
+      </td>
+      <td>
+        <span class="description-input">F3-02|csv_parquet_jan_parquet_r2</span> 
+        <a href="/jobs/job/?id=12" class="name-link">first at /work/src/experiments.py:286</a>
+      </td>
+      <td>
+        2026/12/06 15:40:49
+      </td>
+      <td>25 ms</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        (2 skipped)
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        1/1
+        
+        
+        (4 skipped)
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-11">
+      <td>
+        11 
+      </td>
+      <td>
+        <span class="description-input">F3-02|csv_parquet_jan_parquet_r2</span> 
+        <a href="/jobs/job/?id=11" class="name-link">first at /work/src/experiments.py:286</a>
+      </td>
+      <td>
+        2026/12/06 15:40:49
+      </td>
+      <td>0.2 s</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        2/2
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-10">
+      <td>
+        10 
+      </td>
+      <td>
+        <span class="description-input">F3-02|csv_parquet_jan_parquet_r2</span> 
+        <a href="/jobs/job/?id=10" class="name-link">first at /work/src/experiments.py:286</a>
+      </td>
+      <td>
+        2026/12/06 15:40:49
+      </td>
+      <td>0.2 s</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        2/2
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-9">
+      <td>
+        9 
+      </td>
+      <td>
+        <span class="description-input"/> 
+        <a href="/jobs/job/?id=9" class="name-link">javaToPython at NativeMethodAccessorImpl.java:0</a>
+      </td>
+      <td>
+        2026/12/06 15:40:47
+      </td>
+      <td>2 s</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        2/2
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-8">
+      <td>
+        8 
+      </td>
+      <td>
+        <span class="description-input"/> 
+        <a href="/jobs/job/?id=8" class="name-link">javaToPython at NativeMethodAccessorImpl.java:0</a>
+      </td>
+      <td>
+        2026/12/06 15:40:47
+      </td>
+      <td>2 s</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        2/2
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-7">
+      <td>
+        7 
+      </td>
+      <td>
+        <span class="description-input"/> 
+        <a href="/jobs/job/?id=7" class="name-link">parquet at NativeMethodAccessorImpl.java:0</a>
+      </td>
+      <td>
+        2026/12/06 15:40:46
+      </td>
+      <td>22 ms</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        1/1
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-6">
+      <td>
+        6 
+      </td>
+      <td>
+        <span class="description-input">F3-02|csv_parquet_jan_parquet_r1</span> 
+        <a href="/jobs/job/?id=6" class="name-link">first at /work/src/experiments.py:286</a>
+      </td>
+      <td>
+        2026/12/06 15:40:46
+      </td>
+      <td>20 ms</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        (3 skipped)
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        1/1
+        
+        
+        (5 skipped)
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-5">
+      <td>
+        5 
+      </td>
+      <td>
+        <span class="description-input">F3-02|csv_parquet_jan_parquet_r1</span> 
+        <a href="/jobs/job/?id=5" class="name-link">first at /work/src/experiments.py:286</a>
+      </td>
+      <td>
+        2026/12/06 15:40:46
+      </td>
+      <td>95 ms</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        (2 skipped)
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        1/1
+        
+        
+        (4 skipped)
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-4">
+      <td>
+        4 
+      </td>
+      <td>
+        <span class="description-input">F3-02|csv_parquet_jan_parquet_r1</span> 
+        <a href="/jobs/job/?id=4" class="name-link">first at /work/src/experiments.py:286</a>
+      </td>
+      <td>
+        2026/12/06 15:40:46
+      </td>
+      <td>0.4 s</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        2/2
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-3">
+      <td>
+        3 
+      </td>
+      <td>
+        <span class="description-input">F3-02|csv_parquet_jan_parquet_r1</span> 
+        <a href="/jobs/job/?id=3" class="name-link">first at /work/src/experiments.py:286</a>
+      </td>
+      <td>
+        2026/12/06 15:40:46
+      </td>
+      <td>0.4 s</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        2/2
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-2">
+      <td>
+        2 
+      </td>
+      <td>
+        <span class="description-input">javaToPython at NativeMethodAccessorImpl.java:0</span> 
+        <a href="/jobs/job/?id=2" class="name-link">javaToPython at NativeMethodAccessorImpl.java:0</a>
+      </td>
+      <td>
+        2026/12/06 15:40:42
+      </td>
+      <td>3 s</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        2/2
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-1">
+      <td>
+        1 
+      </td>
+      <td>
+        <span class="description-input">javaToPython at NativeMethodAccessorImpl.java:0</span> 
+        <a href="/jobs/job/?id=1" class="name-link">javaToPython at NativeMethodAccessorImpl.java:0</a>
+      </td>
+      <td>
+        2026/12/06 15:40:42
+      </td>
+      <td>3 s</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        2/2
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr><tr id="job-0">
+      <td>
+        0 
+      </td>
+      <td>
+        <span class="description-input">parquet at NativeMethodAccessorImpl.java:0</span> 
+        <a href="/jobs/job/?id=0" class="name-link">parquet at NativeMethodAccessorImpl.java:0</a>
+      </td>
+      <td>
+        2026/12/06 15:40:41
+      </td>
+      <td>0.4 s</td>
+      <td class="stage-progress-cell">
+        1/1
+        
+        
+      </td>
+      <td class="progress-cell">
+        <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        1/1
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+      </td>
+    </tr>
+          </tbody>
+        </table>
+        <div>
+      <div>
+        <form id="form-completedJob-table-bottom-page" method="get" action="/jobs/?&completedJob.sort=Job+Id&completedJob.desc=true#completed" class="form-inline float-right justify-content-end" style="margin-bottom: 0px;">
+          <input type="hidden" name="completedJob.sort" value="Job Id"/><input type="hidden" name="completedJob.desc" value="true"/>
+          <label>1 Pages. Jump to</label>
+          <input type="text" name="completedJob.page" id="form-completedJob-table-bottom-page-no" value="1" class="col-1 form-control"/>
+
+          <label>. Show </label>
+          <input type="text" id="form-completedJob-table-bottom-page-size" name="completedJob.pageSize" value="100" class="col-1 form-control"/>
+          <label>items in a page.</label>
+
+          <button type="submit" class="btn btn-spark">Go</button>
+        </form>
+      </div>
+      <div>
+        <span style="float: left; padding-top: 4px; padding-right: 4px;">Page: </span>
+        <ul class="pagination">
+          
+          
+          <li class="page-item disabled"><a href="#" class="page-link">1</a></li>
+          
+          
+        </ul>
+      </div>
+    </div>
+      </div>
+        </div>
+            </div>
+          </div>
+        </div>
+      </body>
+    </html>

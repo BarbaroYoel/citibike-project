@@ -1,0 +1,60 @@
+== Parsed Logical Plan ==
+Join Inner, (start_station_id#197 = station_id#30)
+:- Filter isnotnull(start_station_id#197)
+:  +- Project [start_station_id#197]
+:     +- Relation [ride_id#192,rideable_type#193,started_at#194,ended_at#195,start_station_name#196,start_station_id#197,end_station_name#198,end_station_id#199,start_lat#200,start_lng#201,end_lat#202,end_lng#203,member_casual#204,duration_sec#205L,start_month#206] parquet
++- ResolvedHint (strategy=broadcast)
+   +- Deduplicate [station_id#30]
+      +- Filter isnotnull(station_id#30)
+         +- Project [start_station_id#5 AS station_id#30, start_station_name#4 AS station_name#31, start_lat#8 AS lat#32, start_lng#9 AS lng#33]
+            +- Relation [ride_id#0,rideable_type#1,started_at#2,ended_at#3,start_station_name#4,start_station_id#5,end_station_name#6,end_station_id#7,start_lat#8,start_lng#9,end_lat#10,end_lng#11,member_casual#12,duration_sec#13L,start_month#14] parquet
+
+== Analyzed Logical Plan ==
+start_station_id: string, station_id: string, station_name: string, lat: double, lng: double
+Join Inner, (start_station_id#197 = station_id#30)
+:- Filter isnotnull(start_station_id#197)
+:  +- Project [start_station_id#197]
+:     +- Relation [ride_id#192,rideable_type#193,started_at#194,ended_at#195,start_station_name#196,start_station_id#197,end_station_name#198,end_station_id#199,start_lat#200,start_lng#201,end_lat#202,end_lng#203,member_casual#204,duration_sec#205L,start_month#206] parquet
++- ResolvedHint (strategy=broadcast)
+   +- Deduplicate [station_id#30]
+      +- Filter isnotnull(station_id#30)
+         +- Project [start_station_id#5 AS station_id#30, start_station_name#4 AS station_name#31, start_lat#8 AS lat#32, start_lng#9 AS lng#33]
+            +- Relation [ride_id#0,rideable_type#1,started_at#2,ended_at#3,start_station_name#4,start_station_id#5,end_station_name#6,end_station_id#7,start_lat#8,start_lng#9,end_lat#10,end_lng#11,member_casual#12,duration_sec#13L,start_month#14] parquet
+
+== Optimized Logical Plan ==
+Join Inner, (start_station_id#197 = station_id#30), rightHint=(strategy=broadcast)
+:- Project [start_station_id#197]
+:  +- Filter isnotnull(start_station_id#197)
+:     +- Relation [ride_id#192,rideable_type#193,started_at#194,ended_at#195,start_station_name#196,start_station_id#197,end_station_name#198,end_station_id#199,start_lat#200,start_lng#201,end_lat#202,end_lng#203,member_casual#204,duration_sec#205L,start_month#206] parquet
++- Filter isnotnull(station_id#30)
+   +- InMemoryRelation [station_id#30, station_name#31, lat#32, lng#33], StorageLevel(disk, memory, deserialized, 1 replicas)
+         +- SortAggregate(key=[station_id#30], functions=[first(station_name#31, false), first(lat#32, false), first(lng#33, false)], output=[station_id#30, station_name#40, lat#42, lng#44])
+            +- *(2) Sort [station_id#30 ASC NULLS FIRST], false, 0
+               +- Exchange hashpartitioning(station_id#30, 16), ENSURE_REQUIREMENTS, [plan_id=100]
+                  +- SortAggregate(key=[station_id#30], functions=[partial_first(station_name#31, false), partial_first(lat#32, false), partial_first(lng#33, false)], output=[station_id#30, first#51, valueSet#52, first#53, valueSet#54, first#55, valueSet#56])
+                     +- *(1) Sort [station_id#30 ASC NULLS FIRST], false, 0
+                        +- *(1) Project [start_station_id#5 AS station_id#30, start_station_name#4 AS station_name#31, start_lat#8 AS lat#32, start_lng#9 AS lng#33]
+                           +- *(1) Filter isnotnull(start_station_id#5)
+                              +- *(1) ColumnarToRow
+                                 +- FileScan parquet [start_station_name#4,start_station_id#5,start_lat#8,start_lng#9,start_month#14] Batched: true, DataFilters: [isnotnull(start_station_id#5)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/work/data/parquet/trips], PartitionFilters: [], PushedFilters: [IsNotNull(start_station_id)], ReadSchema: struct<start_station_name:string,start_station_id:string,start_lat:double,start_lng:double>
+
+== Physical Plan ==
+*(2) BroadcastHashJoin [start_station_id#197], [station_id#30], Inner, BuildRight, false
+:- *(2) Project [start_station_id#197]
+:  +- *(2) Filter isnotnull(start_station_id#197)
+:     +- *(2) ColumnarToRow
+:        +- FileScan parquet [start_station_id#197,start_month#206] Batched: true, DataFilters: [isnotnull(start_station_id#197)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/work/data/parquet/trips], PartitionFilters: [], PushedFilters: [IsNotNull(start_station_id)], ReadSchema: struct<start_station_id:string>
++- BroadcastExchange HashedRelationBroadcastMode(List(input[0, string, false]),false), [plan_id=135]
+   +- *(1) Filter isnotnull(station_id#30)
+      +- InMemoryTableScan [station_id#30, station_name#31, lat#32, lng#33], [isnotnull(station_id#30)]
+            +- InMemoryRelation [station_id#30, station_name#31, lat#32, lng#33], StorageLevel(disk, memory, deserialized, 1 replicas)
+                  +- SortAggregate(key=[station_id#30], functions=[first(station_name#31, false), first(lat#32, false), first(lng#33, false)], output=[station_id#30, station_name#40, lat#42, lng#44])
+                     +- *(2) Sort [station_id#30 ASC NULLS FIRST], false, 0
+                        +- Exchange hashpartitioning(station_id#30, 16), ENSURE_REQUIREMENTS, [plan_id=153]
+                           +- SortAggregate(key=[station_id#30], functions=[partial_first(station_name#31, false), partial_first(lat#32, false), partial_first(lng#33, false)], output=[station_id#30, first#51, valueSet#52, first#53, valueSet#54, first#55, valueSet#56])
+                              +- *(1) Sort [station_id#30 ASC NULLS FIRST], false, 0
+                                 +- *(1) Project [start_station_id#5 AS station_id#30, start_station_name#4 AS station_name#31, start_lat#8 AS lat#32, start_lng#9 AS lng#33]
+                                    +- *(1) Filter isnotnull(start_station_id#5)
+                                       +- *(1) ColumnarToRow
+                                          +- FileScan parquet [start_station_name#4,start_station_id#5,start_lat#8,start_lng#9,start_month#14] Batched: true, DataFilters: [isnotnull(start_station_id#5)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/work/data/parquet/trips], PartitionFilters: [], PushedFilters: [IsNotNull(start_station_id)], ReadSchema: struct<start_station_name:string,start_station_id:string,start_lat:double,start_lng:double>
+

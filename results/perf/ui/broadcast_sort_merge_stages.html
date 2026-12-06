@@ -1,0 +1,860 @@
+<!DOCTYPE html><html>
+      <head>
+        <meta http-equiv="Content-type" content="text/html; charset=utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="/static/bootstrap.min.css" type="text/css"/><link rel="stylesheet" href="/static/vis-timeline-graph2d.min.css" type="text/css"/><link rel="stylesheet" href="/static/webui.css" type="text/css"/><link rel="stylesheet" href="/static/timeline-view.css" type="text/css"/><script src="/static/sorttable.js"></script><script src="/static/jquery-3.5.1.min.js"></script><script src="/static/vis-timeline-graph2d.min.js"></script><script src="/static/bootstrap.bundle.min.js"></script><script src="/static/initialize-tooltips.js"></script><script src="/static/table.js"></script><script src="/static/timeline-view.js"></script><script src="/static/log-view.js"></script><script src="/static/webui.js"></script><script>setUIRoot('')</script>
+        <script>setAppBasePath('')</script>
+        
+        
+        <link rel="shortcut icon" href="/static/spark-logo-77x50px-hd.png"></link>
+        <title>citibike-experiments-f3-02 - Stages for All Jobs</title>
+      </head>
+      <body>
+        <nav class="navbar navbar-expand-md navbar-light bg-light mb-4">
+          <div class="navbar-header">
+            <div class="navbar-brand">
+              <a href="/">
+                <img src="/static/spark-logo-77x50px-hd.png"/>
+                <span class="version">3.5.1</span>
+              </a>
+            </div>
+          </div>
+          <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+          </button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav mr-auto"><li class="nav-item">
+        <a class="nav-link" href="/jobs/">Jobs</a>
+      </li><li class="nav-item active">
+        <a class="nav-link" href="/stages/">Stages</a>
+      </li><li class="nav-item">
+        <a class="nav-link" href="/storage/">Storage</a>
+      </li><li class="nav-item">
+        <a class="nav-link" href="/environment/">Environment</a>
+      </li><li class="nav-item">
+        <a class="nav-link" href="/executors/">Executors</a>
+      </li><li class="nav-item">
+        <a class="nav-link" href="/SQL/">SQL / DataFrame</a>
+      </li></ul>
+            <span class="navbar-text navbar-right d-none d-md-block">
+              <strong title="citibike-experiments-f3-02" class="text-nowrap">citibike-experiments-f3-02</strong>
+              <span class="text-nowrap">application UI</span>
+            </span>
+          </div>
+        </nav>
+        <div class="container-fluid">
+          <div class="row">
+            <div class="col-12">
+              <h3 style="vertical-align: bottom; white-space: nowrap; overflow: hidden;
+                text-overflow: ellipsis;">
+                Stages for All Jobs
+                
+              </h3>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-12">
+              <div>
+        <ul class="list-unstyled">
+          <li id="completed-summary">
+        <a href="#completed">
+          <strong>Completed Stages:</strong>
+        </a>
+        13
+      </li><li>
+        <a href="#skipped">
+          <strong>Skipped Stages:</strong>
+        </a>
+        3
+      </li>
+        </ul>
+      </div><span id="completed" class="collapse-aggregated-allCompletedStages collapse-table" onClick="collapseTable('collapse-aggregated-allCompletedStages', 'aggregated-allCompletedStages')">
+      <h4>
+        <span class="collapse-table-arrow arrow-open"></span>
+        <a>Completed Stages (13)</a>
+      </h4>
+    </span><div class="aggregated-allCompletedStages collapsible-table">
+        <div>
+        <div>
+      <div>
+        <form id="form-completedStage-table-top-page" method="get" action="/stages/?&completedStage.sort=Stage+Id&completedStage.desc=true#completed" class="form-inline float-right justify-content-end" style="margin-bottom: 0px;">
+          <input type="hidden" name="completedStage.sort" value="Stage Id"/><input type="hidden" name="completedStage.desc" value="true"/>
+          <label>1 Pages. Jump to</label>
+          <input type="text" name="completedStage.page" id="form-completedStage-table-top-page-no" value="1" class="col-1 form-control"/>
+
+          <label>. Show </label>
+          <input type="text" id="form-completedStage-table-top-page-size" name="completedStage.pageSize" value="100" class="col-1 form-control"/>
+          <label>items in a page.</label>
+
+          <button type="submit" class="btn btn-spark">Go</button>
+        </form>
+      </div>
+      <div>
+        <span style="float: left; padding-top: 4px; padding-right: 4px;">Page: </span>
+        <ul class="pagination">
+          
+          
+          <li class="page-item disabled"><a href="#" class="page-link">1</a></li>
+          
+          
+        </ul>
+      </div>
+    </div>
+        <table class="table table-bordered table-sm table-striped table-head-clickable table-cell-width-limited" id="completedStage-table">
+          <thead>
+      <tr><th>
+            <a href="/stages/?&completedStage.sort=Stage+Id&completedStage.desc=false&completedStage.pageSize=100#completed">
+              <span data-toggle="tooltip" data-placement="top" title="">
+                Stage Id&nbsp;&#x25BE;
+              </span>
+            </a>
+          </th><th>
+              <a href="/stages/?&completedStage.sort=Description&completedStage.pageSize=100#completed">
+                <span data-toggle="tooltip" data-placement="top" title="">
+                  Description
+                </span>
+              </a>
+            </th><th>
+              <a href="/stages/?&completedStage.sort=Submitted&completedStage.pageSize=100#completed">
+                <span data-toggle="tooltip" data-placement="top" title="">
+                  Submitted
+                </span>
+              </a>
+            </th><th>
+              <a href="/stages/?&completedStage.sort=Duration&completedStage.pageSize=100#completed">
+                <span data-toggle="tooltip" data-placement="top" title="Elapsed time since the first task of the stage was launched until execution completion of
+       all its tasks (Excluding the time of the stage waits to be launched after submitted).
+    ">
+                  Duration
+                </span>
+              </a>
+            </th><th>
+              <span data-toggle="tooltip" data-placement="top" title="">
+                Tasks: Succeeded/Total
+              </span>
+            </th><th>
+              <a href="/stages/?&completedStage.sort=Input&completedStage.pageSize=100#completed">
+                <span data-toggle="tooltip" data-placement="top" title="Bytes read from Hadoop or from Spark storage.">
+                  Input
+                </span>
+              </a>
+            </th><th>
+              <a href="/stages/?&completedStage.sort=Output&completedStage.pageSize=100#completed">
+                <span data-toggle="tooltip" data-placement="top" title="Bytes written to Hadoop.">
+                  Output
+                </span>
+              </a>
+            </th><th>
+              <a href="/stages/?&completedStage.sort=Shuffle+Read&completedStage.pageSize=100#completed">
+                <span data-toggle="tooltip" data-placement="top" title="Total shuffle bytes and records read (includes both data read locally and data read from
+       remote executors). ">
+                  Shuffle Read
+                </span>
+              </a>
+            </th><th>
+              <a href="/stages/?&completedStage.sort=Shuffle+Write&completedStage.pageSize=100#completed">
+                <span data-toggle="tooltip" data-placement="top" title="Bytes and records written to disk in order to be read by a shuffle in a future stage.">
+                  Shuffle Write
+                </span>
+              </a>
+            </th></tr>
+    </thead>
+          <tbody>
+            <tr id="stage-15-0">
+      <td>15</td><td><div><span class="description-input">F3-02|broadcast_sort_merge</span>  <a href="/stages/stage/?id=15&amp;attempt=0" class="name-link">first at /work/src/experiments.py:310</a> <span onclick="this.parentNode.querySelector('.stage-details').classList.toggle('collapsed')" class="expand-details">
+        +details
+      </span><div class="stage-details collapsed">
+        
+        <pre>org.apache.spark.sql.Dataset.collectToPython(Dataset.scala:4145)
+java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+java.base/java.lang.reflect.Method.invoke(Method.java:569)
+py4j.reflection.MethodInvoker.invoke(MethodInvoker.java:244)
+py4j.reflection.ReflectionEngine.invoke(ReflectionEngine.java:374)
+py4j.Gateway.invoke(Gateway.java:282)
+py4j.commands.AbstractCommand.invokeMethod(AbstractCommand.java:132)
+py4j.commands.CallCommand.execute(CallCommand.java:79)
+py4j.ClientServerConnection.waitForCommands(ClientServerConnection.java:182)
+py4j.ClientServerConnection.run(ClientServerConnection.java:106)
+java.base/java.lang.Thread.run(Thread.java:840)</pre>
+      </div></div></td><td valign="middle">
+          2026/12/06 15:39:47
+        </td><td>8 ms</td><td class="progress-cell">
+          <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        1/1
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+        </td><td></td><td></td><td>944.0 B</td><td></td>
+    </tr><tr id="stage-14-0">
+      <td>14</td><td><div><span class="description-input">F3-02|broadcast_sort_merge</span>  <a href="/stages/stage/?id=14&amp;attempt=0" class="name-link">first at /work/src/experiments.py:310</a> <span onclick="this.parentNode.querySelector('.stage-details').classList.toggle('collapsed')" class="expand-details">
+        +details
+      </span><div class="stage-details collapsed">
+        RDD: <a href="/storage/rdd/?id=11">SortAggregate(key=[station_id#30], functions=[first(station_name#31, false), first(lat#32, false), first(lng#33, false)], output=[station_id#30, station_name#40, lat#42, lng#44])
++- *(2) Sort [station_id#30 ASC NULLS FIRST], false, 0
+   +- Exchange hashpartitioning(station_id#30, 16), ENSURE_REQUIREMENTS, [plan_id=35]
+      +- SortAggregate(key=[station_id#30], functions=[partial_first(station_name#31, false), partial_first(lat#32, false), partial_first(lng#33, false)], output=[station_id#30, first#51, valueSet#52, first#53, valueSet#54, first#55, valueSet#56])
+         +- *(1) Sort [station_id#30 ASC NULLS FIRST], false, 0
+            +- *(1) Project [start_station_id#5 AS station_id#30, start_station_name#4 AS station_name#31, start_lat#8 AS lat#32, start_lng#9 AS lng#33]
+               +- *(1) Filter isnotnull(start_station_id#5)
+                  +- *(1) ColumnarToRow
+                     +- FileScan parquet [start_station_name#4,start_station_id#5,start_lat#8,start_lng#9,start_month#14] Batched: true,...</a>
+        <pre>org.apache.spark.sql.Dataset.collectToPython(Dataset.scala:4145)
+java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+java.base/java.lang.reflect.Method.invoke(Method.java:569)
+py4j.reflection.MethodInvoker.invoke(MethodInvoker.java:244)
+py4j.reflection.ReflectionEngine.invoke(ReflectionEngine.java:374)
+py4j.Gateway.invoke(Gateway.java:282)
+py4j.commands.AbstractCommand.invokeMethod(AbstractCommand.java:132)
+py4j.commands.CallCommand.execute(CallCommand.java:79)
+py4j.ClientServerConnection.waitForCommands(ClientServerConnection.java:182)
+py4j.ClientServerConnection.run(ClientServerConnection.java:106)
+java.base/java.lang.Thread.run(Thread.java:840)</pre>
+      </div></div></td><td valign="middle">
+          2026/12/06 15:39:42
+        </td><td>5 s</td><td class="progress-cell">
+          <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        16/16
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+        </td><td>126.0 KiB</td><td></td><td>84.2 MiB</td><td>944.0 B</td>
+    </tr><tr id="stage-12-0">
+      <td>12</td><td><div><span class="description-input">F3-02|broadcast_sort_merge</span>  <a href="/stages/stage/?id=12&amp;attempt=0" class="name-link">first at /work/src/experiments.py:310</a> <span onclick="this.parentNode.querySelector('.stage-details').classList.toggle('collapsed')" class="expand-details">
+        +details
+      </span><div class="stage-details collapsed">
+        
+        <pre>org.apache.spark.sql.Dataset.collectToPython(Dataset.scala:4145)
+java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+java.base/java.lang.reflect.Method.invoke(Method.java:569)
+py4j.reflection.MethodInvoker.invoke(MethodInvoker.java:244)
+py4j.reflection.ReflectionEngine.invoke(ReflectionEngine.java:374)
+py4j.Gateway.invoke(Gateway.java:282)
+py4j.commands.AbstractCommand.invokeMethod(AbstractCommand.java:132)
+py4j.commands.CallCommand.execute(CallCommand.java:79)
+py4j.ClientServerConnection.waitForCommands(ClientServerConnection.java:182)
+py4j.ClientServerConnection.run(ClientServerConnection.java:106)
+java.base/java.lang.Thread.run(Thread.java:840)</pre>
+      </div></div></td><td valign="middle">
+          2026/12/06 15:39:40
+        </td><td>2 s</td><td class="progress-cell">
+          <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        8/8
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+        </td><td>28.2 MiB</td><td></td><td></td><td>84.2 MiB</td>
+    </tr><tr id="stage-11-0">
+      <td>11</td><td><div><span class="description-input"/>  <a href="/stages/stage/?id=11&amp;attempt=0" class="name-link">parquet at NativeMethodAccessorImpl.java:0</a> <span onclick="this.parentNode.querySelector('.stage-details').classList.toggle('collapsed')" class="expand-details">
+        +details
+      </span><div class="stage-details collapsed">
+        
+        <pre>org.apache.spark.sql.DataFrameReader.parquet(DataFrameReader.scala:563)
+java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+java.base/java.lang.reflect.Method.invoke(Method.java:569)
+py4j.reflection.MethodInvoker.invoke(MethodInvoker.java:244)
+py4j.reflection.ReflectionEngine.invoke(ReflectionEngine.java:374)
+py4j.Gateway.invoke(Gateway.java:282)
+py4j.commands.AbstractCommand.invokeMethod(AbstractCommand.java:132)
+py4j.commands.CallCommand.execute(CallCommand.java:79)
+py4j.ClientServerConnection.waitForCommands(ClientServerConnection.java:182)
+py4j.ClientServerConnection.run(ClientServerConnection.java:106)
+java.base/java.lang.Thread.run(Thread.java:840)</pre>
+      </div></div></td><td valign="middle">
+          2026/12/06 15:39:40
+        </td><td>11 ms</td><td class="progress-cell">
+          <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        1/1
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+        </td><td></td><td></td><td></td><td></td>
+    </tr><tr id="stage-10-0">
+      <td>10</td><td><div><span class="description-input">F3-02|broadcast_broadcast</span>  <a href="/stages/stage/?id=10&amp;attempt=0" class="name-link">first at /work/src/experiments.py:310</a> <span onclick="this.parentNode.querySelector('.stage-details').classList.toggle('collapsed')" class="expand-details">
+        +details
+      </span><div class="stage-details collapsed">
+        
+        <pre>org.apache.spark.sql.Dataset.collectToPython(Dataset.scala:4145)
+java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+java.base/java.lang.reflect.Method.invoke(Method.java:569)
+py4j.reflection.MethodInvoker.invoke(MethodInvoker.java:244)
+py4j.reflection.ReflectionEngine.invoke(ReflectionEngine.java:374)
+py4j.Gateway.invoke(Gateway.java:282)
+py4j.commands.AbstractCommand.invokeMethod(AbstractCommand.java:132)
+py4j.commands.CallCommand.execute(CallCommand.java:79)
+py4j.ClientServerConnection.waitForCommands(ClientServerConnection.java:182)
+py4j.ClientServerConnection.run(ClientServerConnection.java:106)
+java.base/java.lang.Thread.run(Thread.java:840)</pre>
+      </div></div></td><td valign="middle">
+          2026/12/06 15:39:40
+        </td><td>8 ms</td><td class="progress-cell">
+          <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        1/1
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+        </td><td></td><td></td><td>472.0 B</td><td></td>
+    </tr><tr id="stage-9-0">
+      <td>9</td><td><div><span class="description-input">F3-02|broadcast_broadcast</span>  <a href="/stages/stage/?id=9&amp;attempt=0" class="name-link">first at /work/src/experiments.py:310</a> <span onclick="this.parentNode.querySelector('.stage-details').classList.toggle('collapsed')" class="expand-details">
+        +details
+      </span><div class="stage-details collapsed">
+        
+        <pre>org.apache.spark.sql.Dataset.collectToPython(Dataset.scala:4145)
+java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+java.base/java.lang.reflect.Method.invoke(Method.java:569)
+py4j.reflection.MethodInvoker.invoke(MethodInvoker.java:244)
+py4j.reflection.ReflectionEngine.invoke(ReflectionEngine.java:374)
+py4j.Gateway.invoke(Gateway.java:282)
+py4j.commands.AbstractCommand.invokeMethod(AbstractCommand.java:132)
+py4j.commands.CallCommand.execute(CallCommand.java:79)
+py4j.ClientServerConnection.waitForCommands(ClientServerConnection.java:182)
+py4j.ClientServerConnection.run(ClientServerConnection.java:106)
+java.base/java.lang.Thread.run(Thread.java:840)</pre>
+      </div></div></td><td valign="middle">
+          2026/12/06 15:39:39
+        </td><td>1 s</td><td class="progress-cell">
+          <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        8/8
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+        </td><td>28.2 MiB</td><td></td><td></td><td>472.0 B</td>
+    </tr><tr id="stage-8-0">
+      <td>8</td><td><div><span class="description-input">F3-02|broadcast_broadcast</span>  <a href="/stages/stage/?id=8&amp;attempt=0" class="name-link">first at /work/src/experiments.py:310</a> <span onclick="this.parentNode.querySelector('.stage-details').classList.toggle('collapsed')" class="expand-details">
+        +details
+      </span><div class="stage-details collapsed">
+        RDD: <a href="/storage/rdd/?id=11">SortAggregate(key=[station_id#30], functions=[first(station_name#31, false), first(lat#32, false), first(lng#33, false)], output=[station_id#30, station_name#40, lat#42, lng#44])
++- *(2) Sort [station_id#30 ASC NULLS FIRST], false, 0
+   +- Exchange hashpartitioning(station_id#30, 16), ENSURE_REQUIREMENTS, [plan_id=35]
+      +- SortAggregate(key=[station_id#30], functions=[partial_first(station_name#31, false), partial_first(lat#32, false), partial_first(lng#33, false)], output=[station_id#30, first#51, valueSet#52, first#53, valueSet#54, first#55, valueSet#56])
+         +- *(1) Sort [station_id#30 ASC NULLS FIRST], false, 0
+            +- *(1) Project [start_station_id#5 AS station_id#30, start_station_name#4 AS station_name#31, start_lat#8 AS lat#32, start_lng#9 AS lng#33]
+               +- *(1) Filter isnotnull(start_station_id#5)
+                  +- *(1) ColumnarToRow
+                     +- FileScan parquet [start_station_name#4,start_station_id#5,start_lat#8,start_lng#9,start_month#14] Batched: true,...</a>
+        <pre>org.apache.spark.sql.execution.SQLExecution$.$anonfun$withThreadLocalCaptured$1(SQLExecution.scala:219)
+java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+java.base/java.lang.Thread.run(Thread.java:840)</pre>
+      </div></div></td><td valign="middle">
+          2026/12/06 15:39:39
+        </td><td>77 ms</td><td class="progress-cell">
+          <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        16/16
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+        </td><td>126.0 KiB</td><td></td><td></td><td></td>
+    </tr><tr id="stage-6-0">
+      <td>6</td><td><div>  <a href="/stages/stage/?id=6&amp;attempt=0" class="name-link">$anonfun$withThreadLocalCaptured$1 at FutureTask.java:264</a> <span onclick="this.parentNode.querySelector('.stage-details').classList.toggle('collapsed')" class="expand-details">
+        +details
+      </span><div class="stage-details collapsed">
+        RDD: <a href="/storage/rdd/?id=11">SortAggregate(key=[station_id#30], functions=[first(station_name#31, false), first(lat#32, false), first(lng#33, false)], output=[station_id#30, station_name#40, lat#42, lng#44])
++- *(2) Sort [station_id#30 ASC NULLS FIRST], false, 0
+   +- Exchange hashpartitioning(station_id#30, 16), ENSURE_REQUIREMENTS, [plan_id=35]
+      +- SortAggregate(key=[station_id#30], functions=[partial_first(station_name#31, false), partial_first(lat#32, false), partial_first(lng#33, false)], output=[station_id#30, first#51, valueSet#52, first#53, valueSet#54, first#55, valueSet#56])
+         +- *(1) Sort [station_id#30 ASC NULLS FIRST], false, 0
+            +- *(1) Project [start_station_id#5 AS station_id#30, start_station_name#4 AS station_name#31, start_lat#8 AS lat#32, start_lng#9 AS lng#33]
+               +- *(1) Filter isnotnull(start_station_id#5)
+                  +- *(1) ColumnarToRow
+                     +- FileScan parquet [start_station_name#4,start_station_id#5,start_lat#8,start_lng#9,start_month#14] Batched: true,...</a>
+        <pre>org.apache.spark.sql.execution.SQLExecution$.$anonfun$withThreadLocalCaptured$1(SQLExecution.scala:219)
+java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+java.base/java.lang.Thread.run(Thread.java:840)</pre>
+      </div></div></td><td valign="middle">
+          2026/12/06 15:39:38
+        </td><td>88 ms</td><td class="progress-cell">
+          <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        16/16
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+        </td><td>126.0 KiB</td><td></td><td></td><td></td>
+    </tr><tr id="stage-4-0">
+      <td>4</td><td><div>  <a href="/stages/stage/?id=4&amp;attempt=0" class="name-link">parquet at NativeMethodAccessorImpl.java:0</a> <span onclick="this.parentNode.querySelector('.stage-details').classList.toggle('collapsed')" class="expand-details">
+        +details
+      </span><div class="stage-details collapsed">
+        
+        <pre>org.apache.spark.sql.DataFrameReader.parquet(DataFrameReader.scala:563)
+java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+java.base/java.lang.reflect.Method.invoke(Method.java:569)
+py4j.reflection.MethodInvoker.invoke(MethodInvoker.java:244)
+py4j.reflection.ReflectionEngine.invoke(ReflectionEngine.java:374)
+py4j.Gateway.invoke(Gateway.java:282)
+py4j.commands.AbstractCommand.invokeMethod(AbstractCommand.java:132)
+py4j.commands.CallCommand.execute(CallCommand.java:79)
+py4j.ClientServerConnection.waitForCommands(ClientServerConnection.java:182)
+py4j.ClientServerConnection.run(ClientServerConnection.java:106)
+java.base/java.lang.Thread.run(Thread.java:840)</pre>
+      </div></div></td><td valign="middle">
+          2026/12/06 15:39:38
+        </td><td>16 ms</td><td class="progress-cell">
+          <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        1/1
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+        </td><td></td><td></td><td></td><td></td>
+    </tr><tr id="stage-3-0">
+      <td>3</td><td><div>  <a href="/stages/stage/?id=3&amp;attempt=0" class="name-link">count at NativeMethodAccessorImpl.java:0</a> <span onclick="this.parentNode.querySelector('.stage-details').classList.toggle('collapsed')" class="expand-details">
+        +details
+      </span><div class="stage-details collapsed">
+        
+        <pre>org.apache.spark.sql.Dataset.count(Dataset.scala:3613)
+java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+java.base/java.lang.reflect.Method.invoke(Method.java:569)
+py4j.reflection.MethodInvoker.invoke(MethodInvoker.java:244)
+py4j.reflection.ReflectionEngine.invoke(ReflectionEngine.java:374)
+py4j.Gateway.invoke(Gateway.java:282)
+py4j.commands.AbstractCommand.invokeMethod(AbstractCommand.java:132)
+py4j.commands.CallCommand.execute(CallCommand.java:79)
+py4j.ClientServerConnection.waitForCommands(ClientServerConnection.java:182)
+py4j.ClientServerConnection.run(ClientServerConnection.java:106)
+java.base/java.lang.Thread.run(Thread.java:840)</pre>
+      </div></div></td><td valign="middle">
+          2026/12/06 15:39:38
+        </td><td>25 ms</td><td class="progress-cell">
+          <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        1/1
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+        </td><td></td><td></td><td>944.0 B</td><td></td>
+    </tr><tr id="stage-2-0">
+      <td>2</td><td><div>  <a href="/stages/stage/?id=2&amp;attempt=0" class="name-link">count at NativeMethodAccessorImpl.java:0</a> <span onclick="this.parentNode.querySelector('.stage-details').classList.toggle('collapsed')" class="expand-details">
+        +details
+      </span><div class="stage-details collapsed">
+        RDD: <a href="/storage/rdd/?id=11">SortAggregate(key=[station_id#30], functions=[first(station_name#31, false), first(lat#32, false), first(lng#33, false)], output=[station_id#30, station_name#40, lat#42, lng#44])
++- *(2) Sort [station_id#30 ASC NULLS FIRST], false, 0
+   +- Exchange hashpartitioning(station_id#30, 16), ENSURE_REQUIREMENTS, [plan_id=35]
+      +- SortAggregate(key=[station_id#30], functions=[partial_first(station_name#31, false), partial_first(lat#32, false), partial_first(lng#33, false)], output=[station_id#30, first#51, valueSet#52, first#53, valueSet#54, first#55, valueSet#56])
+         +- *(1) Sort [station_id#30 ASC NULLS FIRST], false, 0
+            +- *(1) Project [start_station_id#5 AS station_id#30, start_station_name#4 AS station_name#31, start_lat#8 AS lat#32, start_lng#9 AS lng#33]
+               +- *(1) Filter isnotnull(start_station_id#5)
+                  +- *(1) ColumnarToRow
+                     +- FileScan parquet [start_station_name#4,start_station_id#5,start_lat#8,start_lng#9,start_month#14] Batched: true,...</a>
+        <pre>org.apache.spark.sql.Dataset.count(Dataset.scala:3613)
+java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+java.base/java.lang.reflect.Method.invoke(Method.java:569)
+py4j.reflection.MethodInvoker.invoke(MethodInvoker.java:244)
+py4j.reflection.ReflectionEngine.invoke(ReflectionEngine.java:374)
+py4j.Gateway.invoke(Gateway.java:282)
+py4j.commands.AbstractCommand.invokeMethod(AbstractCommand.java:132)
+py4j.commands.CallCommand.execute(CallCommand.java:79)
+py4j.ClientServerConnection.waitForCommands(ClientServerConnection.java:182)
+py4j.ClientServerConnection.run(ClientServerConnection.java:106)
+java.base/java.lang.Thread.run(Thread.java:840)</pre>
+      </div></div></td><td valign="middle">
+          2026/12/06 15:39:38
+        </td><td>0.3 s</td><td class="progress-cell">
+          <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        16/16
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+        </td><td></td><td></td><td>752.1 KiB</td><td>944.0 B</td>
+    </tr><tr id="stage-1-0">
+      <td>1</td><td><div>  <a href="/stages/stage/?id=1&amp;attempt=0" class="name-link">count at NativeMethodAccessorImpl.java:0</a> <span onclick="this.parentNode.querySelector('.stage-details').classList.toggle('collapsed')" class="expand-details">
+        +details
+      </span><div class="stage-details collapsed">
+        
+        <pre>org.apache.spark.sql.Dataset.count(Dataset.scala:3613)
+java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+java.base/java.lang.reflect.Method.invoke(Method.java:569)
+py4j.reflection.MethodInvoker.invoke(MethodInvoker.java:244)
+py4j.reflection.ReflectionEngine.invoke(ReflectionEngine.java:374)
+py4j.Gateway.invoke(Gateway.java:282)
+py4j.commands.AbstractCommand.invokeMethod(AbstractCommand.java:132)
+py4j.commands.CallCommand.execute(CallCommand.java:79)
+py4j.ClientServerConnection.waitForCommands(ClientServerConnection.java:182)
+py4j.ClientServerConnection.run(ClientServerConnection.java:106)
+java.base/java.lang.Thread.run(Thread.java:840)</pre>
+      </div></div></td><td valign="middle">
+          2026/12/06 15:39:30
+        </td><td>8 s</td><td class="progress-cell">
+          <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        8/8
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+        </td><td>110.3 MiB</td><td></td><td></td><td>752.1 KiB</td>
+    </tr><tr id="stage-0-0">
+      <td>0</td><td><div>  <a href="/stages/stage/?id=0&amp;attempt=0" class="name-link">parquet at NativeMethodAccessorImpl.java:0</a> <span onclick="this.parentNode.querySelector('.stage-details').classList.toggle('collapsed')" class="expand-details">
+        +details
+      </span><div class="stage-details collapsed">
+        
+        <pre>org.apache.spark.sql.DataFrameReader.parquet(DataFrameReader.scala:563)
+java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+java.base/java.lang.reflect.Method.invoke(Method.java:569)
+py4j.reflection.MethodInvoker.invoke(MethodInvoker.java:244)
+py4j.reflection.ReflectionEngine.invoke(ReflectionEngine.java:374)
+py4j.Gateway.invoke(Gateway.java:282)
+py4j.commands.AbstractCommand.invokeMethod(AbstractCommand.java:132)
+py4j.commands.CallCommand.execute(CallCommand.java:79)
+py4j.ClientServerConnection.waitForCommands(ClientServerConnection.java:182)
+py4j.ClientServerConnection.run(ClientServerConnection.java:106)
+java.base/java.lang.Thread.run(Thread.java:840)</pre>
+      </div></div></td><td valign="middle">
+          2026/12/06 15:39:29
+        </td><td>0.2 s</td><td class="progress-cell">
+          <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        1/1
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 100.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+        </td><td></td><td></td><td></td><td></td>
+    </tr>
+          </tbody>
+        </table>
+        <div>
+      <div>
+        <form id="form-completedStage-table-bottom-page" method="get" action="/stages/?&completedStage.sort=Stage+Id&completedStage.desc=true#completed" class="form-inline float-right justify-content-end" style="margin-bottom: 0px;">
+          <input type="hidden" name="completedStage.sort" value="Stage Id"/><input type="hidden" name="completedStage.desc" value="true"/>
+          <label>1 Pages. Jump to</label>
+          <input type="text" name="completedStage.page" id="form-completedStage-table-bottom-page-no" value="1" class="col-1 form-control"/>
+
+          <label>. Show </label>
+          <input type="text" id="form-completedStage-table-bottom-page-size" name="completedStage.pageSize" value="100" class="col-1 form-control"/>
+          <label>items in a page.</label>
+
+          <button type="submit" class="btn btn-spark">Go</button>
+        </form>
+      </div>
+      <div>
+        <span style="float: left; padding-top: 4px; padding-right: 4px;">Page: </span>
+        <ul class="pagination">
+          
+          
+          <li class="page-item disabled"><a href="#" class="page-link">1</a></li>
+          
+          
+        </ul>
+      </div>
+    </div>
+      </div>
+      </div><span id="skipped" class="collapse-aggregated-allSkippedStages collapse-table" onClick="collapseTable('collapse-aggregated-allSkippedStages', 'aggregated-allSkippedStages')">
+      <h4>
+        <span class="collapse-table-arrow arrow-open"></span>
+        <a>Skipped Stages (3)</a>
+      </h4>
+    </span><div class="aggregated-allSkippedStages collapsible-table">
+        <div>
+        <div>
+      <div>
+        <form id="form-skippedStage-table-top-page" method="get" action="/stages/?&skippedStage.sort=Stage+Id&skippedStage.desc=true#skipped" class="form-inline float-right justify-content-end" style="margin-bottom: 0px;">
+          <input type="hidden" name="skippedStage.sort" value="Stage Id"/><input type="hidden" name="skippedStage.desc" value="true"/>
+          <label>1 Pages. Jump to</label>
+          <input type="text" name="skippedStage.page" id="form-skippedStage-table-top-page-no" value="1" class="col-1 form-control"/>
+
+          <label>. Show </label>
+          <input type="text" id="form-skippedStage-table-top-page-size" name="skippedStage.pageSize" value="100" class="col-1 form-control"/>
+          <label>items in a page.</label>
+
+          <button type="submit" class="btn btn-spark">Go</button>
+        </form>
+      </div>
+      <div>
+        <span style="float: left; padding-top: 4px; padding-right: 4px;">Page: </span>
+        <ul class="pagination">
+          
+          
+          <li class="page-item disabled"><a href="#" class="page-link">1</a></li>
+          
+          
+        </ul>
+      </div>
+    </div>
+        <table class="table table-bordered table-sm table-striped table-head-clickable table-cell-width-limited" id="skippedStage-table">
+          <thead>
+      <tr><th>
+            <a href="/stages/?&skippedStage.sort=Stage+Id&skippedStage.desc=false&skippedStage.pageSize=100#skipped">
+              <span data-toggle="tooltip" data-placement="top" title="">
+                Stage Id&nbsp;&#x25BE;
+              </span>
+            </a>
+          </th><th>
+              <a href="/stages/?&skippedStage.sort=Description&skippedStage.pageSize=100#skipped">
+                <span data-toggle="tooltip" data-placement="top" title="">
+                  Description
+                </span>
+              </a>
+            </th><th>
+              <a href="/stages/?&skippedStage.sort=Submitted&skippedStage.pageSize=100#skipped">
+                <span data-toggle="tooltip" data-placement="top" title="">
+                  Submitted
+                </span>
+              </a>
+            </th><th>
+              <a href="/stages/?&skippedStage.sort=Duration&skippedStage.pageSize=100#skipped">
+                <span data-toggle="tooltip" data-placement="top" title="Elapsed time since the first task of the stage was launched until execution completion of
+       all its tasks (Excluding the time of the stage waits to be launched after submitted).
+    ">
+                  Duration
+                </span>
+              </a>
+            </th><th>
+              <span data-toggle="tooltip" data-placement="top" title="">
+                Tasks: Succeeded/Total
+              </span>
+            </th><th>
+              <a href="/stages/?&skippedStage.sort=Input&skippedStage.pageSize=100#skipped">
+                <span data-toggle="tooltip" data-placement="top" title="Bytes read from Hadoop or from Spark storage.">
+                  Input
+                </span>
+              </a>
+            </th><th>
+              <a href="/stages/?&skippedStage.sort=Output&skippedStage.pageSize=100#skipped">
+                <span data-toggle="tooltip" data-placement="top" title="Bytes written to Hadoop.">
+                  Output
+                </span>
+              </a>
+            </th><th>
+              <a href="/stages/?&skippedStage.sort=Shuffle+Read&skippedStage.pageSize=100#skipped">
+                <span data-toggle="tooltip" data-placement="top" title="Total shuffle bytes and records read (includes both data read locally and data read from
+       remote executors). ">
+                  Shuffle Read
+                </span>
+              </a>
+            </th><th>
+              <a href="/stages/?&skippedStage.sort=Shuffle+Write&skippedStage.pageSize=100#skipped">
+                <span data-toggle="tooltip" data-placement="top" title="Bytes and records written to disk in order to be read by a shuffle in a future stage.">
+                  Shuffle Write
+                </span>
+              </a>
+            </th></tr>
+    </thead>
+          <tbody>
+            <tr id="stage-13-0">
+      <td>13</td><td><div>  <a href="/stages/stage/?id=13&amp;attempt=0" class="name-link">count at NativeMethodAccessorImpl.java:0</a> <span onclick="this.parentNode.querySelector('.stage-details').classList.toggle('collapsed')" class="expand-details">
+        +details
+      </span><div class="stage-details collapsed">
+        
+        <pre>org.apache.spark.sql.Dataset.count(Dataset.scala:3613)
+java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+java.base/java.lang.reflect.Method.invoke(Method.java:569)
+py4j.reflection.MethodInvoker.invoke(MethodInvoker.java:244)
+py4j.reflection.ReflectionEngine.invoke(ReflectionEngine.java:374)
+py4j.Gateway.invoke(Gateway.java:282)
+py4j.commands.AbstractCommand.invokeMethod(AbstractCommand.java:132)
+py4j.commands.CallCommand.execute(CallCommand.java:79)
+py4j.ClientServerConnection.waitForCommands(ClientServerConnection.java:182)
+py4j.ClientServerConnection.run(ClientServerConnection.java:106)
+java.base/java.lang.Thread.run(Thread.java:840)</pre>
+      </div></div></td><td valign="middle">
+          Unknown
+        </td><td>Unknown</td><td class="progress-cell">
+          <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        0/8
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 0.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+        </td><td></td><td></td><td></td><td></td>
+    </tr><tr id="stage-7-0">
+      <td>7</td><td><div>  <a href="/stages/stage/?id=7&amp;attempt=0" class="name-link">count at NativeMethodAccessorImpl.java:0</a> <span onclick="this.parentNode.querySelector('.stage-details').classList.toggle('collapsed')" class="expand-details">
+        +details
+      </span><div class="stage-details collapsed">
+        
+        <pre>org.apache.spark.sql.Dataset.count(Dataset.scala:3613)
+java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+java.base/java.lang.reflect.Method.invoke(Method.java:569)
+py4j.reflection.MethodInvoker.invoke(MethodInvoker.java:244)
+py4j.reflection.ReflectionEngine.invoke(ReflectionEngine.java:374)
+py4j.Gateway.invoke(Gateway.java:282)
+py4j.commands.AbstractCommand.invokeMethod(AbstractCommand.java:132)
+py4j.commands.CallCommand.execute(CallCommand.java:79)
+py4j.ClientServerConnection.waitForCommands(ClientServerConnection.java:182)
+py4j.ClientServerConnection.run(ClientServerConnection.java:106)
+java.base/java.lang.Thread.run(Thread.java:840)</pre>
+      </div></div></td><td valign="middle">
+          Unknown
+        </td><td>Unknown</td><td class="progress-cell">
+          <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        0/8
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 0.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+        </td><td></td><td></td><td></td><td></td>
+    </tr><tr id="stage-5-0">
+      <td>5</td><td><div>  <a href="/stages/stage/?id=5&amp;attempt=0" class="name-link">count at NativeMethodAccessorImpl.java:0</a> <span onclick="this.parentNode.querySelector('.stage-details').classList.toggle('collapsed')" class="expand-details">
+        +details
+      </span><div class="stage-details collapsed">
+        
+        <pre>org.apache.spark.sql.Dataset.count(Dataset.scala:3613)
+java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+java.base/java.lang.reflect.Method.invoke(Method.java:569)
+py4j.reflection.MethodInvoker.invoke(MethodInvoker.java:244)
+py4j.reflection.ReflectionEngine.invoke(ReflectionEngine.java:374)
+py4j.Gateway.invoke(Gateway.java:282)
+py4j.commands.AbstractCommand.invokeMethod(AbstractCommand.java:132)
+py4j.commands.CallCommand.execute(CallCommand.java:79)
+py4j.ClientServerConnection.waitForCommands(ClientServerConnection.java:182)
+py4j.ClientServerConnection.run(ClientServerConnection.java:106)
+java.base/java.lang.Thread.run(Thread.java:840)</pre>
+      </div></div></td><td valign="middle">
+          Unknown
+        </td><td>Unknown</td><td class="progress-cell">
+          <div class="progress">
+      <span style="text-align:center; position:absolute; width:100%;">
+        0/8
+        
+        
+        
+        
+      </span>
+      <div class="progress-bar progress-completed" style="width: 0.0%"></div>
+      <div class="progress-bar progress-started" style="width: 0.0%"></div>
+    </div>
+        </td><td></td><td></td><td></td><td></td>
+    </tr>
+          </tbody>
+        </table>
+        <div>
+      <div>
+        <form id="form-skippedStage-table-bottom-page" method="get" action="/stages/?&skippedStage.sort=Stage+Id&skippedStage.desc=true#skipped" class="form-inline float-right justify-content-end" style="margin-bottom: 0px;">
+          <input type="hidden" name="skippedStage.sort" value="Stage Id"/><input type="hidden" name="skippedStage.desc" value="true"/>
+          <label>1 Pages. Jump to</label>
+          <input type="text" name="skippedStage.page" id="form-skippedStage-table-bottom-page-no" value="1" class="col-1 form-control"/>
+
+          <label>. Show </label>
+          <input type="text" id="form-skippedStage-table-bottom-page-size" name="skippedStage.pageSize" value="100" class="col-1 form-control"/>
+          <label>items in a page.</label>
+
+          <button type="submit" class="btn btn-spark">Go</button>
+        </form>
+      </div>
+      <div>
+        <span style="float: left; padding-top: 4px; padding-right: 4px;">Page: </span>
+        <ul class="pagination">
+          
+          
+          <li class="page-item disabled"><a href="#" class="page-link">1</a></li>
+          
+          
+        </ul>
+      </div>
+    </div>
+      </div>
+      </div>
+            </div>
+          </div>
+        </div>
+      </body>
+    </html>

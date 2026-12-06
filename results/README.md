@@ -22,7 +22,10 @@ mensuales escriben en `results/months/AAAA-MM/` y no pisan la raíz.
 | `cluster_persistence.csv` | Persistencia por estación (2 161 filas) | ✅ F3-01.3 |
 | `perf/initial.csv` | Tiempos, memoria, particiones y shuffle de Spark y DuckDB | ✅ F3-01.2 |
 | `perf/clustering.csv` | Tiempo, memoria, cobertura y elección de `k` | ✅ F3-01.3 |
-| `perf/plans/` | Planes finales de Spark (AQE) de demanda, flujo neto y OD | ✅ F3-01.2 |
+| `perf/experiments.csv` | 56 mediciones de CSV/Parquet, poda, broadcast y AQE | ✅ F3-02 |
+| `perf/experiments.md` | Resumen, tablas y recomendaciones de optimización | ✅ F3-02 |
+| `perf/plans/` | Planes finales de Spark (AQE) y `plans/experiments/` | ✅ F3-02 |
+| `perf/ui/` | Instantáneas HTML y capturas PNG de la Spark UI | ✅ F3-02 |
 
 ## Corridas mensuales
 
@@ -67,6 +70,25 @@ flujo neto y OD de enero. Los archivos grandes (`demand_station_hour.csv` y
   y 18 747 290 llegadas; el 0.02 % restante son estaciones de baja actividad o
   sin salidas, excluidas del clustering.
 
+## Optimización F3-02
+
+Mediciones sobre los 6 meses (`18 753 050` viajes), con `local[2]` y driver de
+2 GB. La tabla completa está en `perf/experiments.csv` y el resumen en
+`perf/experiments.md`.
+
+| Experimento | Mejor variante | Referencia | Ganancia |
+|---|---|---:|---:|
+| CSV vs Parquet (flujo neto) | Parquet 1.825 s / 109.87 MB | CSV 45.241 s / 7 019.77 MB | 24.8× tiempo; 64× bytes |
+| Poda por `start_month` | 0.297 s / 11.01 MB | 2.501 s / 109.87 MB | 8.4× tiempo; 10× bytes |
+| Poda de columnas | 1 columna: 0.214 s / 31.05 MB | 13 columnas: 6.339 s / 746.73 MB | 29.6× tiempo; 24× bytes |
+| Broadcast join | 1.388 s / 0 MB shuffle | 6.715 s / 84.25 MB shuffle | 4.8× tiempo |
+| AQE on + 16 | 12.654 s / 169.38 MB shuffle | AQE off + 16: 12.339 s / 169.52 MB | Tiempo similar; 4 vs 16 particiones y 976 vs 1 280 MB de peak execution |
+| AQE on + 64 | 12.400 s / 163.06 MB shuffle | AQE on + 16: 12.654 s / 169.38 MB | ~3.8 % menos shuffle; dentro del ruido |
+
+Conclusión: las ganancias grandes vienen de **Parquet**, la **poda** y el
+**broadcast**; AQE se mantiene por la coalescencia de particiones y la memoria,
+no por una mejora grande de tiempo. Se mantiene `spark.sql.shuffle.partitions=16`.
+
 ## Consumo por el dashboard
 
 `dashboard/build.py` lee solo estos archivos y genera `dashboard/index.html`
@@ -92,6 +114,10 @@ done
 
 # Estabilidad mensual vs. corrida final
 STAGES=stability bash run.sh
+
+# Experimentos de optimización F3-02
+STAGES=experiments bash run.sh
+EXPERIMENTS_ONLY=aqe STAGES=experiments bash run.sh
 
 # Dashboard de enero (prueba de regresión)
 MONTH=2024-01 STAGES=dashboard bash run.sh

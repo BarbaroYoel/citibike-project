@@ -58,6 +58,9 @@ Estabilidad mensual frente al clustering final
 Dashboard HTML interactivo (dashboard/index.html)
 ```
 
+Los experimentos de optimización de F3-02 (`src/experiments.py`) se ejecutan
+aparte y escriben en `results/perf/`; no alimentan el dashboard.
+
 - Spark es el motor principal; DuckDB se usa solo como baseline de comparación.
 - El Parquet se particiona por mes (`start_month`) y se compacta a uno o dos
   archivos por partición. Los timestamps se escriben como `TIMESTAMP_MILLIS`
@@ -98,6 +101,8 @@ MONTHS=202401 bash run.sh                # mes de ingesta (por defecto)
 MONTH=2024-01 bash run.sh                # mes ISO para consultas/clustering/dashboard
 MONTH=all STAGES=clustering CLUSTER_K=6 bash run.sh   # clustering final del semestre
 STAGES=stability bash run.sh             # compara meses y corrida final
+STAGES=experiments bash run.sh           # experimentos de optimización F3-02
+EXPERIMENTS_ONLY=aqe STAGES=experiments bash run.sh   # solo la rejilla AQE
 STAGES=ingest bash run.sh                # solo una etapa
 STAGES=queries,clustering bash run.sh    # sin ingesta ni dashboard
 STAGES=dashboard bash run.sh             # solo regenerar el HTML
@@ -128,6 +133,7 @@ python src/queries.py --month 2024-01
 python src/clustering.py --month 2024-01 --k 5
 python src/clustering.py --month all --k 6
 python3 src/cluster_stability.py
+python src/experiments.py --only all
 ```
 
 El venv del dashboard se crea en `dashboard/.venv` y no modifica los paquetes
@@ -162,7 +168,8 @@ citibike-project/
 │   ├── ingest.py              # F2-02: CSV → Parquet limpio
 │   ├── queries.py             # F2-03: demanda, flujo neto y baseline
 │   ├── clustering.py          # F3-01.3: k-means + PCA mensual y semestral
-│   └── cluster_stability.py   # F3-01.3: ARI y persistencia del déficit
+│   ├── cluster_stability.py   # F3-01.3: ARI y persistencia del déficit
+│   └── experiments.py         # F3-02: CSV/Parquet, poda, broadcast y AQE
 ├── notebooks/                 # exploración auxiliar, no pipeline
 ├── dashboard/
 │   ├── build.py               # F2-05: lee results/ y genera HTML
@@ -181,7 +188,13 @@ citibike-project/
 │   ├── clustering_stability.csv # F3-01.3: ARI y persistencia por mes
 │   ├── cluster_persistence.csv  # F3-01.3: persistencia por estación
 │   ├── months/AAAA-MM/        # corridas mensuales (clustering y consultas)
-│   └── perf/                  # métricas de ingesta, consultas y clustering
+│   └── perf/
+│       ├── initial.csv        # tiempos Spark/DuckDB de F3-01
+│       ├── clustering.csv     # tiempos y cobertura del clustering
+│       ├── experiments.csv    # F3-02: 56 mediciones de optimización
+│       ├── experiments.md     # F3-02: resumen y recomendaciones
+│       ├── plans/             # EXPLAIN de consultas y experimentos
+│       └── ui/                # capturas HTML/PNG de la Spark UI
 ├── docs/
 │   ├── hito1.md
 │   ├── informe.pdf            # Hito 3
@@ -233,17 +246,28 @@ citibike-project/
   en déficit al menos 3 meses, 28 los 6 meses, con persistencia media 75.8 % y
   mediana 83.3 %. Junio baja a 50 % por estacionalidad. Detalle en
   `results/clustering_stability.csv` y `results/cluster_persistence.csv`.
+- **Optimización (F3-02):** sobre los 18 753 050 viajes, Parquet tarda 1.825 s
+  en la consulta de flujo neto frente a 45.241 s del CSV crudo (24.8×) y lee
+  109.87 MB frente a 7 019.77 MB (64×). La poda por `start_month` baja de
+  2.501 s a 0.297 s (8.4×) y de 109.87 MB a 11.01 MB; leer 13 columnas tarda
+  29.6× más que leer una. El broadcast join de la dimensión de estaciones
+  (2 242 filas) baja de 6.715 s a 1.388 s y elimina 84.25 MB de shuffle. AQE
+  activo reduce las particiones de salida (4 frente a 16) y el peak execution
+  memory (976 frente a 1 280 MB) con un tiempo similar; 64 particiones solo
+  mejora ~3.8 % el shuffle. Detalle en `results/perf/experiments.md`.
 - **Dashboard (F2-05, regenerado con F3-01.3):** `dashboard/index.html`
   autocontenido (5.26 MB) con cuatro vistas: mapa de 1 991 estaciones coloreado
   por 6 clústeres, heatmap día × hora (31 × 24) con selector por clúster, top 12
   de salidas y extremos de flujo neto, y rendimiento Spark/DuckDB con la curva
   silueta/SSE. Lee solo `results/`; verificado sin red en Chrome headless. El
   mapa usa lat/lng reales sin teselas externas.
-- **Métricas completas:** `results/quality.csv`, `results/perf/initial.csv` y
-  `results/perf/clustering.csv` (tiempos, memoria, particiones, shuffle,
-  cobertura y elección de `k`). Planes finales en `results/perf/plans/`.
-- **Estado:** F3-01.1–.3 cerradas. Pendientes F3-02 (optimización), F3-03
-  (dashboard final), F3-04 (informe), F3-05 (defensa) y F3-06 (reproducibilidad).
+- **Métricas completas:** `results/quality.csv`, `results/perf/initial.csv`,
+  `results/perf/clustering.csv` y `results/perf/experiments.csv` (tiempos,
+  memoria, particiones, shuffle, cobertura, elección de `k` y optimización).
+  Planes finales en `results/perf/plans/`; capturas de la Spark UI en
+  `results/perf/ui/`.
+- **Estado:** F3-01.1–.3 y F3-02 cerradas. Pendientes F3-03 (dashboard final),
+  F3-04 (informe), F3-05 (defensa) y F3-06 (reproducibilidad).
 
 ## Limitaciones
 
@@ -263,7 +287,11 @@ citibike-project/
 - DuckDB fue más rápido que Spark también con los 6 meses (10.4 s frente a
   38.6 s en demanda; 2.6 s frente a 29.1 s en OD). Es esperable en una sola
   máquina; Spark se justifica por el pipeline y la escala, no por este baseline.
-  F3-02 medirá las optimizaciones (poda, broadcast, AQE y shuffle).
+  F3-02 confirmó que las mayores ganancias vienen de Parquet, la poda y el
+  broadcast, no de AQE.
+- Las diferencias entre AQE on/off y 16/64 particiones en los 6 meses están
+  dentro de ~2.5 %, así que no se cambia el valor por defecto 16. El detalle y
+  las repeticiones están en `results/perf/experiments.md`.
 - `results/demand_station_hour.csv` (~438 MB) y `results/od_matrix.csv`
   (~212 MB) no se versionan; se regeneran con
   `MONTH=all STAGES=queries bash run.sh`. El dashboard agrega la demanda en
@@ -293,7 +321,7 @@ cambio, y puede explicar y modificar cualquier parte del código.
 - [x] F3-01.1: ingesta y validación de 2024-01 a 2024-06.
 - [x] F3-01.2: demanda, flujo neto y matriz OD de los 6 meses.
 - [x] F3-01.3: clustering final del semestre y estabilidad mensual.
-- [ ] F3-02: optimización del pipeline (poda, broadcast, AQE y shuffle).
+- [x] F3-02: experimentos de CSV/Parquet, poda, broadcast, AQE y shuffle.
 - [ ] F3-03: dashboard final con datos del semestre.
 - [ ] F3-04: informe final en PDF.
 - [ ] F3-05: defensa individual y demo.

@@ -16,7 +16,9 @@
 #   RESULTS_DIR  raíz de resultados (def. results); las corridas de un mes
 #            escriben en results/months/AAAA-MM/ y la corrida all en la raíz
 #   STAGES   etapas separadas por comas (def. ingest,queries,clustering,dashboard);
-#            stability compara la corrida final con results/months/AAAA-MM/
+#            stability compara la corrida final con results/months/AAAA-MM/;
+#            experiments ejecuta los experimentos de optimización de F3-02
+#   EXPERIMENTS_ONLY  grupo de experimentos o all (def. all)
 #   CLUSTER_K  k del clustering o 'auto' (def. auto); la corrida final usa 6
 #   IMAGE    imagen Docker (def. pgvd:2026)
 #   VENV_PYTHON  intérprete del dashboard (def. dashboard/.venv/bin/python)
@@ -27,6 +29,7 @@ cd "$(dirname "$0")"
 MONTHS="${MONTHS:-202401}"
 STAGES="${STAGES:-ingest,queries,clustering,dashboard}"
 CLUSTER_K="${CLUSTER_K:-auto}"
+EXPERIMENTS_ONLY="${EXPERIMENTS_ONLY:-all}"
 RESULTS_DIR="${RESULTS_DIR:-results}"
 IMAGE="${IMAGE:-pgvd:2026}"
 VENV_PYTHON="${VENV_PYTHON:-dashboard/.venv/bin/python}"
@@ -76,7 +79,7 @@ else
 fi
 
 has_spark=0
-for stage in ingest queries clustering; do
+for stage in ingest queries clustering experiments; do
   if has_stage "$stage"; then has_spark=1; fi
 done
 
@@ -121,6 +124,11 @@ if has_stage stability; then
   else
     python3 src/cluster_stability.py --results-dir "$RESULTS_DIR" --months-dir "$RESULTS_DIR/months"
   fi
+fi
+
+if has_stage experiments; then
+  echo "==> Experimentos de optimización F3-02 ($EXPERIMENTS_ONLY)"
+  run_spark src/experiments.py --only "$EXPERIMENTS_ONLY" --results-dir "$RESULTS_DIR"
 fi
 
 if has_stage dashboard; then

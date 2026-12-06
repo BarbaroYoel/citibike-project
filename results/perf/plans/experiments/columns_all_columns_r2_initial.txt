@@ -1,0 +1,14 @@
+== Parsed Logical Plan ==
+Relation [ride_id#401,rideable_type#402,started_at#403,ended_at#404,start_station_name#405,start_station_id#406,end_station_name#407,end_station_id#408,start_lat#409,start_lng#410,end_lat#411,end_lng#412,member_casual#413,duration_sec#414L,start_month#415] parquet
+
+== Analyzed Logical Plan ==
+ride_id: string, rideable_type: string, started_at: timestamp, ended_at: timestamp, start_station_name: string, start_station_id: string, end_station_name: string, end_station_id: string, start_lat: double, start_lng: double, end_lat: double, end_lng: double, member_casual: string, duration_sec: bigint, start_month: string
+Relation [ride_id#401,rideable_type#402,started_at#403,ended_at#404,start_station_name#405,start_station_id#406,end_station_name#407,end_station_id#408,start_lat#409,start_lng#410,end_lat#411,end_lng#412,member_casual#413,duration_sec#414L,start_month#415] parquet
+
+== Optimized Logical Plan ==
+Relation [ride_id#401,rideable_type#402,started_at#403,ended_at#404,start_station_name#405,start_station_id#406,end_station_name#407,end_station_id#408,start_lat#409,start_lng#410,end_lat#411,end_lng#412,member_casual#413,duration_sec#414L,start_month#415] parquet
+
+== Physical Plan ==
+*(1) ColumnarToRow
++- FileScan parquet [ride_id#401,rideable_type#402,started_at#403,ended_at#404,start_station_name#405,start_station_id#406,end_station_name#407,end_station_id#408,start_lat#409,start_lng#410,end_lat#411,end_lng#412,member_casual#413,duration_sec#414L,start_month#415] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/work/data/parquet/trips], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<ride_id:string,rideable_type:string,started_at:timestamp,ended_at:timestamp,start_station_...
+

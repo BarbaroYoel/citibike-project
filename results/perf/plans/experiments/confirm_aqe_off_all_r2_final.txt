@@ -1,0 +1,95 @@
+== Physical Plan ==
+* HashAggregate (16)
++- Exchange (15)
+   +- * HashAggregate (14)
+      +- * Project (13)
+         +- Window (12)
+            +- * Sort (11)
+               +- * Project (10)
+                  +- Window (9)
+                     +- * Sort (8)
+                        +- Exchange (7)
+                           +- * HashAggregate (6)
+                              +- Exchange (5)
+                                 +- * HashAggregate (4)
+                                    +- * Project (3)
+                                       +- * ColumnarToRow (2)
+                                          +- Scan parquet  (1)
+
+
+(1) Scan parquet 
+Output [4]: [started_at#8181, start_station_name#8183, start_station_id#8184, start_month#8193]
+Batched: true
+Location: InMemoryFileIndex [file:/work/data/parquet/trips]
+ReadSchema: struct<started_at:timestamp,start_station_name:string,start_station_id:string>
+
+(2) ColumnarToRow [codegen id : 1]
+Input [4]: [started_at#8181, start_station_name#8183, start_station_id#8184, start_month#8193]
+
+(3) Project [codegen id : 1]
+Output [4]: [start_month#8193 AS month#8220, cast(started_at#8181 as date) AS day#8221, hour(started_at#8181, Some(America/New_York)) AS hour#8222, coalesce(start_station_id#8184, start_station_name#8183) AS station_key#8223]
+Input [4]: [started_at#8181, start_station_name#8183, start_station_id#8184, start_month#8193]
+
+(4) HashAggregate [codegen id : 1]
+Input [4]: [month#8220, day#8221, hour#8222, station_key#8223]
+Keys [4]: [month#8220, day#8221, hour#8222, station_key#8223]
+Functions [1]: [partial_count(1)]
+Aggregate Attributes [1]: [count#8321L]
+Results [5]: [month#8220, day#8221, hour#8222, station_key#8223, count#8330L]
+
+(5) Exchange
+Input [5]: [month#8220, day#8221, hour#8222, station_key#8223, count#8330L]
+Arguments: hashpartitioning(month#8220, day#8221, hour#8222, station_key#8223, 16), ENSURE_REQUIREMENTS, [plan_id=12111]
+
+(6) HashAggregate [codegen id : 2]
+Input [5]: [month#8220, day#8221, hour#8222, station_key#8223, count#8330L]
+Keys [4]: [month#8220, day#8221, hour#8222, station_key#8223]
+Functions [1]: [count(1)]
+Aggregate Attributes [1]: [count(1)#8252L]
+Results [5]: [month#8220, day#8221, hour#8222, station_key#8223, count(1)#8252L AS departures#8253L]
+
+(7) Exchange
+Input [5]: [month#8220, day#8221, hour#8222, station_key#8223, departures#8253L]
+Arguments: hashpartitioning(month#8220, day#8221, hour#8222, 16), ENSURE_REQUIREMENTS, [plan_id=12115]
+
+(8) Sort [codegen id : 3]
+Input [5]: [month#8220, day#8221, hour#8222, station_key#8223, departures#8253L]
+Arguments: [month#8220 ASC NULLS FIRST, day#8221 ASC NULLS FIRST, hour#8222 ASC NULLS FIRST], false, 0
+
+(9) Window
+Input [5]: [month#8220, day#8221, hour#8222, station_key#8223, departures#8253L]
+Arguments: [sum(departures#8253L) windowspecdefinition(month#8220, day#8221, hour#8222, specifiedwindowframe(RowFrame, unboundedpreceding$(), unboundedfollowing$())) AS day_hour_total#8264L], [month#8220, day#8221, hour#8222]
+
+(10) Project [codegen id : 4]
+Output [7]: [month#8220, day#8221, hour#8222, station_key#8223, departures#8253L, day_hour_total#8264L, round((cast(departures#8253L as double) / cast(day_hour_total#8264L as double)), 6) AS station_share#8275]
+Input [6]: [month#8220, day#8221, hour#8222, station_key#8223, departures#8253L, day_hour_total#8264L]
+
+(11) Sort [codegen id : 4]
+Input [7]: [month#8220, day#8221, hour#8222, station_key#8223, departures#8253L, day_hour_total#8264L, station_share#8275]
+Arguments: [month#8220 ASC NULLS FIRST, day#8221 ASC NULLS FIRST, hour#8222 ASC NULLS FIRST, departures#8253L DESC NULLS LAST, station_key#8223 ASC NULLS FIRST], false, 0
+
+(12) Window
+Input [7]: [month#8220, day#8221, hour#8222, station_key#8223, departures#8253L, day_hour_total#8264L, station_share#8275]
+Arguments: [row_number() windowspecdefinition(month#8220, day#8221, hour#8222, departures#8253L DESC NULLS LAST, station_key#8223 ASC NULLS FIRST, specifiedwindowframe(RowFrame, unboundedpreceding$(), currentrow$())) AS rank_day_hour#8288], [month#8220, day#8221, hour#8222], [departures#8253L DESC NULLS LAST, station_key#8223 ASC NULLS FIRST]
+
+(13) Project [codegen id : 5]
+Output [4]: [departures#8253L, day_hour_total#8264L, station_share#8275, rank_day_hour#8288]
+Input [8]: [month#8220, day#8221, hour#8222, station_key#8223, departures#8253L, day_hour_total#8264L, station_share#8275, rank_day_hour#8288]
+
+(14) HashAggregate [codegen id : 5]
+Input [4]: [departures#8253L, day_hour_total#8264L, station_share#8275, rank_day_hour#8288]
+Keys: []
+Functions [5]: [partial_count(1), partial_sum(departures#8253L), partial_sum(day_hour_total#8264L), partial_sum(rank_day_hour#8288), partial_sum(station_share#8275)]
+Aggregate Attributes [5]: [count#8382L, sum#8383L, sum#8384L, sum#8385L, sum#8386]
+Results [5]: [count#8387L, sum#8388L, sum#8389L, sum#8390L, sum#8391]
+
+(15) Exchange
+Input [5]: [count#8387L, sum#8388L, sum#8389L, sum#8390L, sum#8391]
+Arguments: SinglePartition, ENSURE_REQUIREMENTS, [plan_id=12129]
+
+(16) HashAggregate [codegen id : 6]
+Input [5]: [count#8387L, sum#8388L, sum#8389L, sum#8390L, sum#8391]
+Keys: []
+Functions [5]: [count(1), sum(departures#8253L), sum(day_hour_total#8264L), sum(rank_day_hour#8288), sum(station_share#8275)]
+Aggregate Attributes [5]: [count(1)#8355L, sum(departures#8253L)#8357L, sum(day_hour_total#8264L)#8359L, sum(rank_day_hour#8288)#8361L, sum(station_share#8275)#8363]
+Results [5]: [count(1)#8355L AS rows#8356L, sum(departures#8253L)#8357L AS departures#8358L, sum(day_hour_total#8264L)#8359L AS day_hour_total#8360L, sum(rank_day_hour#8288)#8361L AS rank_sum#8362L, round(sum(station_share#8275)#8363, 6) AS share_sum#8364]
