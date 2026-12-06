@@ -243,7 +243,7 @@ cambio, y puede explicar y modificar cualquier parte del código.
 - [x] F2-03: dos consultas Spark, baseline DuckDB y métricas iniciales.
 - [x] F2-04: k-means + PCA y `results/station_clusters.csv`.
 - [x] F2-05: dashboard Plotly autocontenido y verificado sin red.
-- [ ] F2-06: estructura final, comando único y commits.
+- [ ] F2-06: estructura y comando único listos; publicación del repositorio pendiente.
 - [ ] Hito 3: pipeline de 6 meses, optimización, informe y defensa.
 
 ## Memoria del proyecto
