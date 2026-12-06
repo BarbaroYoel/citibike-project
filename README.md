@@ -199,8 +199,8 @@ citibike-project/
   desacuerdo.
 - El Parquet limpio de enero es **10.0045 %** del total de viajes
   (1 881 587 / 18 807 481), justo en el límite inferior del 10–20 % del Hito 2.
-  Antes de cerrar el Hito 2 conviene ampliar el subconjunto a ~12 % (por ejemplo,
-  enero + primeros días de febrero) para tener margen.
+  Se decidió (2026-12-05) entregar el prototipo solo con enero y documentar el
+  margen; el Hito 3 procesa los 6 meses completos.
 - El entorno es una laptop con 6.9 GB de RAM: se usa `local[2]` y driver de 2 GB.
   El rendimiento se mide, no se supone.
 - En enero DuckDB fue más rápido que Spark (1.76 s frente a 6.58 s en demanda).
