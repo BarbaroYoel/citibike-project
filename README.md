@@ -246,9 +246,9 @@ citibike-project/
   en déficit al menos 3 meses, 28 los 6 meses, con persistencia media 75.8 % y
   mediana 83.3 %. Junio baja a 50 % por estacionalidad. Detalle en
   `results/clustering_stability.csv` y `results/cluster_persistence.csv`.
-- **Optimización (F3-02):** sobre los 18 753 050 viajes, Parquet tarda 1.825 s
-  en la consulta de flujo neto frente a 45.241 s del CSV crudo (24.8×) y lee
-  109.87 MB frente a 7 019.77 MB (64×). La poda por `start_month` baja de
+- **Optimización (F3-02):** en el experimento controlado de flujo neto sobre
+  los 18 753 050 viajes, Parquet tarda 1.825 s frente a 45.241 s del CSV crudo
+  (24.8×) y lee 109.87 MB frente a 7 019.77 MB (64×). La poda por `start_month` baja de
   2.501 s a 0.297 s (8.4×) y de 109.87 MB a 11.01 MB; leer 13 columnas tarda
   29.6× más que leer una. El broadcast join de la dimensión de estaciones
   (2 242 filas) baja de 6.715 s a 1.388 s y elimina 84.25 MB de shuffle. AQE
