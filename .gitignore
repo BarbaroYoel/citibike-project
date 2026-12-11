@@ -31,3 +31,5 @@ guia-de-marca.md
 
 # Material del curso (no se publica)
 docs/*.pdf
+# El informe final sí es un entregable
+!docs/informe.pdf

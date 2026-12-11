@@ -207,7 +207,11 @@ citibike-project/
 ├── docs/
 │   ├── hito1.md
 │   ├── dashboard-final.png    # captura de la vista del semestre
-│   ├── informe.pdf            # Hito 3 (pendiente)
+│   ├── informe.html           # fuente del informe final
+│   ├── informe.pdf            # informe final (7 páginas)
+│   ├── figures.py             # genera las figuras desde results/
+│   ├── figures/               # figuras PNG del informe
+│   ├── build_informe.sh       # regenera el PDF con Chrome
 │   └── defensa.pdf            # Hito 3 (pendiente)
 └── .agent-memory/             # memoria local, no versionada
 ```
@@ -283,9 +287,27 @@ citibike-project/
   memoria, particiones, shuffle, cobertura, elección de `k` y optimización).
   Planes finales en `results/perf/plans/`; capturas de la Spark UI en
   `results/perf/ui/`.
-- **Estado:** F3-01.1–.3, F3-02 y F3-03 cerradas. Pendientes F3-04 (informe),
-  F3-05 (defensa) y F3-06 (reproducibilidad); F2-06.3 sigue en pausa por la
+- **Estado:** F3-01.1–.3, F3-02, F3-03 y F3-04 cerradas. Pendientes F3-05
+  (defensa) y F3-06 (reproducibilidad); F2-06.3 sigue en pausa por la
   publicación del repositorio.
+
+## Informe final
+
+El informe final está en `docs/informe.pdf` (7 páginas, máximo 10). La fuente es
+`docs/informe.html`; las figuras se generan desde `results/` con
+`docs/figures.py`, y todo se reconstruye con:
+
+```bash
+bash docs/build_informe.sh
+```
+
+El script requiere Chrome/Chromium, `pdfinfo` y el Python del host con pandas,
+matplotlib y numpy. Si falta el CSV grande de demanda (`results/demand_station_hour.csv`,
+no versionado), conserva las figuras ya versionadas en `docs/figures/`. El PDF
+incluye las secciones exigidas por la orientación:
+resumen y pregunta, dataset y calidad, arquitectura y reproducibilidad, pipeline
+Spark, algoritmo y análisis avanzado, resultados, dashboard, rendimiento y
+cuellos de botella, ética y limitaciones, y conclusiones con referencias IEEE.
 
 ## Limitaciones
 
@@ -343,7 +365,7 @@ cambio, y puede explicar y modificar cualquier parte del código.
 - [x] F3-01.3: clustering final del semestre y estabilidad mensual.
 - [x] F3-02: experimentos de CSV/Parquet, poda, broadcast, AQE y shuffle.
 - [x] F3-03: dashboard final del semestre con selector de mes, rendimiento y estabilidad.
-- [ ] F3-04: informe final en PDF.
+- [x] F3-04: informe final en PDF (7 páginas, `docs/informe.pdf`).
 - [ ] F3-05: defensa individual y demo.
 - [ ] F3-06: reproducibilidad desde un clon limpio.
 

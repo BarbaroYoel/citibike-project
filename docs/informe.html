@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Informe final — Citi Bike, PGVD 2026</title>
+<style>
+@font-face {
+  font-family: "Outfit";
+  src: url("../dashboard/fonts/outfit-latin-var.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+}
+@font-face {
+  font-family: "DM Sans";
+  src: url("../dashboard/fonts/dm-sans-latin-var.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("../dashboard/fonts/jetbrains-mono-latin-var.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+}
+
+:root {
+  --ink: #141414;
+  --muted: #625759;
+  --line: #E5DCDD;
+  --bg: #FBF8F8;
+  --surface: #FFFFFF;
+  --red: #D1000F;
+  --soft-red: #FBE9EA;
+}
+
+@page {
+  size: A4;
+  margin: 14mm 17mm 15mm 17mm;
+  @bottom-left {
+    content: "Citi Bike · PGVD 2026";
+    font-family: "JetBrains Mono", monospace;
+    font-size: 6.5pt;
+    color: #625759;
+  }
+  @bottom-right {
+    content: "Página " counter(page) " de " counter(pages);
+    font-family: "JetBrains Mono", monospace;
+    font-size: 6.5pt;
+    color: #625759;
+  }
+}
+
+* { box-sizing: border-box; }
+
+html { font-size: 10pt; }
+
+body {
+  margin: 0;
+  font-family: "DM Sans", sans-serif;
+  font-size: 9.55pt;
+  line-height: 1.42;
+  color: var(--ink);
+  background: var(--surface);
+  font-feature-settings: "kern" 1, "liga" 1;
+}
+
+p { margin: 0 0 1.9mm; text-align: justify; hyphens: auto; }
+
+a { color: var(--red); text-decoration: none; }
+
+.kicker {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 6.6pt;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--red);
+  margin: 0 0 2.4mm;
+}
+
+h1 {
+  font-family: "Outfit", sans-serif;
+  font-weight: 600;
+  font-size: 20.5pt;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  margin: 0 0 3mm;
+  max-width: 165mm;
+}
+
+.byline {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 7.1pt;
+  color: var(--muted);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.2mm 4mm;
+  padding-bottom: 3mm;
+  border-bottom: 0.7pt solid var(--ink);
+  margin-bottom: 3.5mm;
+}
+.byline strong { color: var(--ink); font-weight: 500; }
+.byline .sep { color: var(--line); }
+
+.abstract {
+  background: var(--bg);
+  border-left: 2.6pt solid var(--red);
+  padding: 3.2mm 4.2mm 2.6mm;
+  margin: 0 0 4mm;
+  break-inside: avoid;
+}
+.abstract p { font-size: 8.9pt; line-height: 1.4; margin-bottom: 1.6mm; }
+.abstract .label {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 6.5pt;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--red);
+  display: block;
+  margin-bottom: 1mm;
+}
+.keywords {
+  font-size: 7.7pt;
+  color: var(--muted);
+  margin-top: 1mm;
+}
+.keywords b { color: var(--ink); font-weight: 500; }
+
+h2 {
+  font-family: "Outfit", sans-serif;
+  font-weight: 600;
+  font-size: 12.8pt;
+  margin: 5.6mm 0 2.2mm;
+  padding-top: 2.2mm;
+  border-top: 0.6pt solid var(--line);
+  display: flex;
+  align-items: baseline;
+  gap: 3mm;
+  break-after: avoid;
+}
+h2 .num {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 7.2pt;
+  font-weight: 500;
+  color: var(--red);
+  letter-spacing: 0.04em;
+}
+
+h3 {
+  font-family: "Outfit", sans-serif;
+  font-weight: 500;
+  font-size: 10.2pt;
+  margin: 3.2mm 0 1.4mm;
+  break-after: avoid;
+}
+
+ul, ol { margin: 0 0 2mm; padding-left: 4.5mm; }
+li { margin-bottom: 0.8mm; text-align: justify; }
+
+strong { font-weight: 700; }
+.soft { color: var(--muted); }
+
+.figure {
+  margin: 3mm 0 3.2mm;
+  break-inside: avoid;
+}
+.figure img { width: 100%; display: block; }
+.figure.half img { width: 100%; }
+.caption {
+  font-size: 7.6pt;
+  line-height: 1.35;
+  color: var(--muted);
+  margin-top: 1.4mm;
+  text-align: left;
+}
+.caption b {
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 500;
+  color: var(--red);
+  font-size: 6.9pt;
+  letter-spacing: 0.03em;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 7.65pt;
+  line-height: 1.28;
+  margin: 2.4mm 0 1.2mm;
+}
+caption {
+  caption-side: top;
+  font-size: 7.6pt;
+  color: var(--muted);
+  text-align: left;
+  margin-bottom: 1.2mm;
+  line-height: 1.3;
+}
+caption b {
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 500;
+  color: var(--red);
+  font-size: 6.9pt;
+  letter-spacing: 0.03em;
+}
+th {
+  font-family: "Outfit", sans-serif;
+  font-weight: 600;
+  font-size: 7.1pt;
+  text-align: right;
+  padding: 1.2mm 1.4mm;
+  border-bottom: 0.6pt solid var(--ink);
+  white-space: nowrap;
+}
+th:first-child { text-align: left; }
+td {
+  padding: 1.1mm 1.4mm;
+  border-bottom: 0.35pt solid var(--line);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+td:first-child { text-align: left; }
+tr.total td {
+  font-weight: 700;
+  border-top: 0.6pt solid var(--ink);
+  border-bottom: none;
+}
+.tnum { white-space: nowrap; }
+
+.two-col {
+  display: grid;
+  grid-template-columns: 84mm 1fr;
+  gap: 5.5mm;
+  align-items: start;
+  margin: 3mm 0;
+  break-inside: avoid;
+}
+.two-col .figure { margin: 0; }
+.two-col table { margin-top: 0; }
+
+.pipeline {
+  display: flex;
+  align-items: stretch;
+  gap: 1.4mm;
+  margin: 3mm 0 2.2mm;
+  break-inside: avoid;
+}
+.pipe-box {
+  flex: 1;
+  border: 0.5pt solid var(--line);
+  border-radius: 1.4mm;
+  padding: 1.6mm 1.4mm;
+  background: var(--bg);
+  font-size: 6.6pt;
+  line-height: 1.25;
+  text-align: center;
+}
+.pipe-box b {
+  display: block;
+  font-family: "Outfit", sans-serif;
+  font-size: 7.1pt;
+  font-weight: 600;
+  margin-bottom: 0.5mm;
+}
+.pipe-box span { color: var(--muted); }
+.pipe-arrow {
+  align-self: center;
+  color: var(--red);
+  font-size: 9pt;
+  font-weight: 500;
+}
+
+.note {
+  background: var(--soft-red);
+  border-left: 2pt solid var(--red);
+  padding: 2.2mm 3.2mm;
+  margin: 2.6mm 0;
+  font-size: 8.4pt;
+  line-height: 1.38;
+  break-inside: avoid;
+}
+.note b { font-weight: 700; }
+
+.refs {
+  font-size: 7.5pt;
+  line-height: 1.33;
+  margin: 1.6mm 0 0;
+  padding-left: 0;
+  list-style: none;
+}
+.refs li {
+  margin: 0 0 1.3mm;
+  padding-left: 5.2mm;
+  text-indent: -5.2mm;
+  text-align: left;
+}
+.refs .n {
+  font-family: "JetBrains Mono", monospace;
+  color: var(--red);
+  font-size: 6.6pt;
+  margin-right: 1.2mm;
+}
+
+.small { font-size: 8.2pt; color: var(--muted); }
+.mono {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 7.6pt;
+  background: var(--bg);
+  padding: 0.3mm 1mm;
+  border-radius: 0.8mm;
+}
+.math { font-style: italic; }
+.nobreak { break-inside: avoid; }
+.page-break { break-before: page; }
+</style>
+</head>
+<body>
+
+<div class="kicker">PGVD · Proyecto final individual · Hito 3</div>
+<h1>Movilidad urbana con Citi Bike: demanda, flujo neto y clústeres de estaciones para rebalanceo</h1>
+<div class="byline">
+  <span><strong>Barbaro Yoel Martínez González</strong></span>
+  <span class="sep">/</span>
+  <span>Procesamiento de Grandes Volúmenes de Datos</span>
+  <span class="sep">/</span>
+  <span>11 de diciembre de 2026</span>
+</div>
+
+<div class="abstract">
+  <span class="label">Resumen</span>
+  <p>El rebalanceo de bicicletas compartidas exige saber dónde y cuándo se concentra la demanda y qué estaciones expulsan o reciben viajes de forma sistemática. Este trabajo analiza los 18 753 050 viajes limpios de Citi Bike de enero a junio de 2024 (3,68 GB, seis ZIP mensuales) con un pipeline Spark 3.5.1 sobre Parquet particionado por mes. Se calculan la demanda por estación, día y hora, el flujo neto por estación y una matriz origen–destino; después se agrupan 2 161 estaciones con k-means sobre ocho features estandarizadas (<span class="math">k</span>&nbsp;=&nbsp;6) y se valida la estabilidad mensual con el índice ARI. La demanda crece de 1,88 a 4,77 millones de viajes (+153 %) y muestra dos regímenes: picos laborables a las 8:00 y a las 17:00–18:00, y máximos de fin de semana por la tarde. El clúster de déficit reúne 104 estaciones con −41 070 viajes netos (−5,17 %) y una persistencia media del 75,8 % de sus meses activos. El dashboard HTML autocontenido (5,75 MB) permite explorar el semestre y cada mes sin red. La optimización medida muestra que Parquet es 24,8× más rápido que CSV, la poda por mes 8,4× y el broadcast join 4,8×; DuckDB supera a Spark en este volumen, lo que se documenta como límite del entorno local.</p>
+  <div class="keywords"><b>Palabras clave:</b> Citi Bike · Spark · Parquet · k-means · PCA · rebalanceo · visualización</div>
+</div>
+
+<h2><span class="num">01</span> Resumen y pregunta</h2>
+<p>La pregunta principal del proyecto es: <strong>¿qué estaciones y franjas horarias concentran la demanda de Citi Bike y qué grupos de estaciones conviene tratar juntos para el rebalanceo?</strong> Se descompone en tres subpreguntas: (i) ¿cómo varía la demanda de salida por estación, hora y día, y qué estaciones concentran los picos?; (ii) ¿qué estaciones presentan mayor flujo neto —llegadas menos salidas— y en qué franjas horarias?; y (iii) ¿qué clústeres de estaciones emergen y qué estrategia de rebalanceo sugiere cada uno? La unidad de análisis es la estación y la hora local de Nueva York; se usan todos los viajes del periodo, no una muestra.</p>
+<p>Contribuciones del trabajo: un pipeline reproducible que descarga, limpia y agrega seis meses de datos con Spark; una caracterización de la demanda y del flujo neto a escala de estación; y un análisis de clústeres con validación de estabilidad que traduce los grupos en recomendaciones operativas. La escala justifica el enfoque: 18,8 millones de filas, 3,68 GB comprimidos y agregaciones con ventanas, <span class="math">full outer join</span> y k-means generan varios <span class="math">shuffles</span> que se miden y optimizan [3], [4].</p>
+
+<h2><span class="num">02</span> Dataset, licencia y calidad</h2>
+<p>La fuente es Citi Bike Trip Data, publicada por Lyft Bikes and Scooters en el bucket público de S3 [1]. La licencia es la Citi Bike Data Sharing Policy [2], que permite el uso académico y la publicación de resultados agregados, pero prohíbe redistribuir el dataset crudo. El periodo cubre del 1 de enero al 30 de junio de 2024: seis ZIP mensuales, 3 679 205 432 bytes (3,68 GB) y 13 columnas por viaje (identificador, tipo de bicicleta, timestamps, estaciones, coordenadas y tipo de usuario). No hay identificadores personales: <span class="mono">ride_id</span> es aleatorio, no existe ID de usuario y solo se publican agregados.</p>
+<p>La limpieza se aplica con Spark y un esquema explícito: <span class="mono">started_at</span> y <span class="mono">ended_at</span> no nulos; duración entre 1 s y 24 h; coordenadas dentro de la caja de Nueva York y Jersey City (latitud 40,49–40,92; longitud −74,27–−73,70); <span class="mono">started_at</span> dentro del mes; y eliminación de duplicados por <span class="mono">ride_id</span>. Los timestamps se interpretan en <span class="mono">America/New_York</span> y se escriben como <span class="mono">TIMESTAMP_MILLIS</span> para que Spark y DuckDB lean la hora local sin desplazamientos. Los IDs numéricos de estación se normalizan para unificar ceros finales: <span class="mono">6948.1</span> y <span class="mono">6948.10</span> son la misma estación. Sin esta corrección, 92 pares compartían nombre y coordenadas y producían flujos netos artificiales de ±100 %.</p>
+
+<table class="nobreak">
+  <caption><b>Tabla 1.</b> Ingesta y calidad por mes. Los bytes de Parquet incluyen una o dos carpetas por partición.</caption>
+  <thead>
+    <tr><th>Mes</th><th>Filas brutas</th><th>Filas limpias</th><th>Descartadas</th><th>%</th><th>Parquet (MB)</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>2024-01</td><td>1 888 085</td><td>1 881 587</td><td>6 498</td><td>0,344</td><td>74,09</td></tr>
+    <tr><td>2024-02</td><td>2 121 501</td><td>2 115 778</td><td>5 723</td><td>0,270</td><td>83,19</td></tr>
+    <tr><td>2024-03</td><td>2 663 295</td><td>2 655 856</td><td>7 439</td><td>0,279</td><td>104,88</td></tr>
+    <tr><td>2024-04</td><td>3 217 063</td><td>3 208 730</td><td>8 333</td><td>0,259</td><td>126,47</td></tr>
+    <tr><td>2024-05</td><td>4 133 961</td><td>4 123 627</td><td>10 334</td><td>0,250</td><td>163,37</td></tr>
+    <tr><td>2024-06</td><td>4 783 576</td><td>4 767 472</td><td>16 104</td><td>0,337</td><td>189,06</td></tr>
+    <tr class="total"><td>Total</td><td>18 807 481</td><td>18 753 050</td><td>54 431</td><td>0,289</td><td>741,07</td></tr>
+  </tbody>
+</table>
+<p>Se descartaron 54 431 filas (0,2894 %): 5 478 por duración inválida, 46 472 por coordenadas faltantes y 2 481 por fechas fuera del mes; no hubo duplicados ni registros corruptos. El Parquet limpio tiene 18 753 050 <span class="mono">ride_id</span> únicos, 2 267 estaciones reales y una llegada de junio sin estación de destino (viaje <span class="mono">A94A301B87B53259</span>), que se conserva como una fila de flujo neto con clave nula. Se detectaron nueve IDs con deriva de nombre o coordenadas: ocho con el mismo nombre y coordenadas separadas menos de 0,001° y una errata (<span class="mono">7514.06</span>, «Ichan» frente a «Icahn»), sin impacto en la clave <span class="mono">station_id</span>. La Tabla 1 resume la ingesta; el detalle por archivo está en <span class="mono">results/quality.csv</span>.</p>
+
+<h2><span class="num">03</span> Arquitectura y reproducibilidad</h2>
+<p>El sistema sigue la arquitectura batch esperada: descarga desde S3, CSV crudos, limpieza e ingesta con Spark, Parquet particionado, consultas y clustering con Spark SQL y MLlib, resultados agregados y dashboard Plotly (Figura 1). Spark 3.5.1 es el motor principal; DuckDB se usa solo como baseline de validación sobre el mismo Parquet [9]. El entorno es la imagen del curso <span class="mono">pgvd:2026</span>, con <span class="mono">local[2]</span> y un driver de 2 GB por la RAM limitada de la laptop (6,9 GB). El dashboard se genera en el host con un <span class="mono">venv</span> local y Plotly [10].</p>
+
+<div class="pipeline">
+  <div class="pipe-box"><b>S3</b><span>ZIP mensuales<br>3,68 GB</span></div>
+  <div class="pipe-arrow">→</div>
+  <div class="pipe-box"><b>Descarga</b><span>rangos reanudables<br>verificación</span></div>
+  <div class="pipe-arrow">→</div>
+  <div class="pipe-box"><b>Spark ingest</b><span>limpieza + esquema<br>2024-01…06</span></div>
+  <div class="pipe-arrow">→</div>
+  <div class="pipe-box"><b>Parquet</b><span>6 particiones<br>741 MB · 10 archivos</span></div>
+  <div class="pipe-arrow">→</div>
+  <div class="pipe-box"><b>Spark SQL / MLlib</b><span>demanda · flujo<br>OD · k-means</span></div>
+  <div class="pipe-arrow">→</div>
+  <div class="pipe-box"><b>results/</b><span>CSV agregados<br>métricas y planes</span></div>
+  <div class="pipe-arrow">→</div>
+  <div class="pipe-box"><b>Dashboard</b><span>HTML sin red<br>5,75 MB</span></div>
+</div>
+<div class="caption" style="margin-top:-0.5mm;margin-bottom:2.6mm"><b>Figura 1.</b> Arquitectura del pipeline. Cada etapa tiene un comando documentado en el README y escribe artefactos verificables en <span class="mono">results/</span>.</div>
+
+<p>La reproducibilidad se concentra en un comando único documentado en el README, que ejecuta ingesta, consultas, clustering y dashboard; las etapas también se pueden ejecutar por separado. La descarga usa rangos HTTP paralelos, es reanudable y verifica tamaño e integridad. Las corridas mensuales escriben en <span class="mono">results/months/AAAA-MM/</span> y la corrida final en <span class="mono">results/</span>; <span class="mono">quality.csv</span> conserva una fila por mes. Los checksums de Spark y DuckDB coinciden en filas y agregados de las tres consultas, y los planes finales quedan en <span class="mono">results/perf/plans/</span>. El README documenta versiones, instalación y comandos; el informe se limita a las decisiones y a la evidencia.</p>
+
+<h2><span class="num">04</span> Pipeline Spark</h2>
+<p><strong>Ingesta.</strong> Spark lee cada CSV con un esquema explícito, aplica las reglas de limpieza y escribe Parquet con compresión Snappy, particionado por <span class="mono">start_month</span> y con <span class="mono">partitionOverwriteMode=dynamic</span>. El layout final tiene seis particiones, diez archivos y 741,07 MB; los archivos se compactan con un máximo de 2,5 millones de filas por archivo para evitar cientos de archivos pequeños. La poda por <span class="mono">start_month</span> es la clave del diseño: una consulta de un mes lee una sola partición en lugar de recorrer el semestre [11].</p>
+<p><strong>Consultas.</strong> La demanda agrupa por estación de salida, día y hora y usa una ventana por día y hora para calcular <span class="mono">day_hour_total</span>, la cuota de la estación y su ranking. El flujo neto agrega salidas y llegadas por estación y mes y las une con un <span class="mono">full outer join</span>; la suma de flujo neto es cero en los seis meses. La matriz origen–destino agrupa por par de estaciones y mes. Las tres consultas proyectan solo las columnas necesarias y escriben CSV agregados; la Tabla 2 resume sus salidas y la verificación cruzada con DuckDB.</p>
+
+<table class="nobreak">
+  <caption><b>Tabla 2.</b> Salidas del pipeline sobre 18 753 050 viajes limpios (enero–junio de 2024). Los checksums de Spark y DuckDB coinciden en filas y agregados.</caption>
+  <thead>
+    <tr><th>Consulta</th><th>Grano</th><th>Filas</th><th>Viajes</th><th>Tamaño</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Demanda</td><td>estación × día × hora</td><td>4 402 992</td><td>18 753 050 salidas</td><td>437,68 MB</td></tr>
+    <tr><td>Flujo neto</td><td>mes × estación</td><td>13 107</td><td>18 753 050 salidas y llegadas</td><td>1,34 MB</td></tr>
+    <tr><td>Matriz OD</td><td>mes × origen × destino</td><td>3 195 188</td><td>18 753 050 viajes</td><td>211,55 MB</td></tr>
+  </tbody>
+</table>
+<p>El plan de demanda contiene dos <span class="mono">Exchange</span> —uno para la agregación y otro para la ventana—; el flujo neto contiene dos y un <span class="mono">SortMergeJoin FullOuter</span>; la matriz OD contiene un <span class="mono">Exchange</span>. Esos intercambios son el costo distribuido real del pipeline y explican el <span class="mono">shuffle</span> que se mide en la Sección 8. La ingesta tardó 279,2 s en total (30,6–69,2 s por mes) y las tres consultas 91,8 s con Spark. Los resultados grandes —demanda de 437,68 MB y OD de 211,55 MB— no se versionan; se regeneran con el pipeline y el dashboard solo lee agregados.</p>
+
+<h2><span class="num">05</span> Algoritmo y análisis avanzado</h2>
+<p>Se aplica k-means, la técnica de clustering de C09, sobre una tabla de estaciones. Cada estación se representa con la media de sus meses activos y ocho features: latitud, longitud, <span class="mono">log1p(salidas)</span>, flujo neto relativo, cuota de hora punta (lunes a viernes, 7–9 y 16–19), cuota de fin de semana, cuota de e-bike y duración media. Las features se estandarizan con media cero y desviación uno antes de entrenar. Se filtran las estaciones con menos de 100 viajes totales (media mensual) o sin salidas: quedan 2 161 de 2 268 claves de estación, que cubren el 99,98 % de las salidas. La exclusión elimina depósitos operativos como <span class="mono">SHOP MORGAN</span>, con cero salidas.</p>
+<p>El número de clústeres se elige con SSE y silueta para <span class="math">k</span>&nbsp;=&nbsp;3…10 [5], [6]. La silueta máxima es <span class="math">k</span>&nbsp;=&nbsp;3 (0,3511), pero ese valor solo separa demanda y pierde el grupo de déficit; <span class="math">k</span>&nbsp;=&nbsp;5 es el codo (SSE 9 171,50) y tampoco lo conserva. Se elige <span class="math">k</span>&nbsp;=&nbsp;6 (silueta 0,3101, SSE 8 790,60) porque es el menor <span class="math">k</span> que aísla un clúster con flujo neto negativo. Es una decisión de interpretabilidad para rebalanceo, no el óptimo de la silueta. PCA se usa solo para visualización: dos componentes conservan el 57,43 % de la varianza (PC1 34,94 %, PC2 22,49 %) [7].</p>
+
+<figure class="figure">
+  <img src="figures/fig_k_stability.png" alt="Elección de k y estabilidad mensual">
+  <figcaption class="caption"><b>Figura 2.</b> Izquierda: SSE y silueta para <span class="math">k</span> = 3…10; se elige <span class="math">k</span> = 6 por interpretabilidad. Derecha: ARI y silueta de las seis corridas mensuales con el mismo <span class="math">k</span> = 6; la línea discontinua marca el ARI medio (0,5207).</figcaption>
+</figure>
+
+<p>La estabilidad se mide repitiendo k-means con <span class="math">k</span>&nbsp;=&nbsp;6 en cada mes y comparando la partición con la del semestre mediante el índice ARI [8]. El ARI medio es 0,5207 (mínimo 0,3184 en enero, máximo 0,5997 en abril). El clúster de déficit se aísla en enero, febrero y junio, pero en marzo–mayo k-means lo diluye; a nivel de estación, de las 104 estaciones del déficit final, 96 pasan al menos tres meses calendario en déficit y 25 los seis. Si se mide la proporción de meses activos, 98 pasan al menos la mitad y 28 todos. Entre esas 104 estaciones, la persistencia media es 75,8 % y la mediana 83,3 %. La Figura 2 resume la elección de <span class="math">k</span> y la estabilidad; el detalle está en <span class="mono">clustering_stability.csv</span> y <span class="mono">cluster_persistence.csv</span>.</p>
+
+<h2><span class="num">06</span> Resultados</h2>
+<h3>Demanda: dos relojes y un crecimiento estacional</h3>
+<p>La demanda agregada suma 18 753 050 salidas y crece todos los meses: de 1 881 587 en enero a 4 767 472 en junio, un factor de 2,53 (+153 %). El 73,9 % de los viajes ocurre de lunes a viernes y el 26,1 % en fin de semana. Las horas punta del semestre son las 17:00 (1 737 852 salidas), 18:00 (1 625 931), 16:00 (1 410 092) y 15:00 (1 293 801); el máximo por hora y día de la semana se alcanza los martes a las 17:00, con 11 114 salidas medias por hora. La Figura 4 muestra dos regímenes: los días laborables concentran la actividad en las franjas de entrada y salida, mientras que el fin de semana desplaza el máximo a la tarde. El patrón es consistente con un sistema de transporte urbano con componente laboral y recreativo.</p>
+
+<h3>Flujo neto: fuentes y sumideros sistemáticos</h3>
+<p>El flujo neto por estación suma cero en cada mes, pero su distribución no es homogénea. En el semestre, las mayores fuentes —más salidas que llegadas— son Broadway &amp; W 56 St (−5 386 viajes; 33 381 salidas y 27 995 llegadas, −8,8 %), W 49 St &amp; 8 Ave (−3 455; −6,9 %) y W 56 St &amp; 10 Ave (−2 251; −4,6 %). Los mayores sumideros son Broadway &amp; W 51 St (+2 344; +4,3 %), St Marks Pl &amp; 2 Ave (+1 792; +3,2 %) y Old Slip &amp; South St (+1 572; +5,4 %). Las mayores fuentes aparecen en Midtown y en corredores residenciales; los sumideros, en zonas de empleo y ocio. Esta asimetría es la señal que el rebalanceo debe corregir: reponer en las fuentes antes del pico y retirar en los sumideros después.</p>
+
+<h3>Clústeres: seis grupos, uno con déficit</h3>
+<div class="two-col">
+  <figure class="figure">
+    <img src="figures/fig_map.png" alt="Mapa de estaciones por clúster">
+    <figcaption class="caption"><b>Figura 3.</b> 2 161 estaciones en su posición real, color por clúster final y tamaño por salidas del semestre. El rojo (C3) es el clúster de déficit.</figcaption>
+  </figure>
+  <div>
+    <table style="margin-top:0">
+      <caption><b>Tabla 3.</b> Perfiles de los seis clústeres finales (semestre). El flujo neto es llegadas − salidas.</caption>
+      <thead>
+        <tr><th>Clúster</th><th>Est.</th><th>Salidas</th><th>Flujo neto</th><th>%</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>C0 baja / equil.</td><td>410</td><td>868 380</td><td>+2 636</td><td>+0,15</td></tr>
+        <tr><td>C1 baja / equil.</td><td>458</td><td>1 186 169</td><td>−2 481</td><td>−0,10</td></tr>
+        <tr><td>C2 baja / equil.</td><td>111</td><td>417 479</td><td>+5 552</td><td>+0,66</td></tr>
+        <tr><td><strong>C3 déficit</strong></td><td><strong>104</strong></td><td><strong>417 808</strong></td><td><strong>−41 070</strong></td><td><strong>−5,17</strong></td></tr>
+        <tr><td>C4 alta / equil.</td><td>697</td><td>9 186 418</td><td>+31 995</td><td>+0,17</td></tr>
+        <tr><td>C5 alta / equil.</td><td>381</td><td>6 672 995</td><td>+1 409</td><td>+0,01</td></tr>
+      </tbody>
+    </table>
+    <p class="small" style="margin-top:1.4mm">C4 y C5 son los grupos de alta demanda: 2 242 y 2 985 salidas medias por estación y mes. C0–C2 son de baja demanda y flujo casi equilibrado; C2 destaca por una duración media de 23,1 min, compatible con uso recreativo.</p>
+  </div>
+</div>
+<p>El clúster C3 es el hallazgo operativo: 104 estaciones, 417 808 salidas y 376 738 llegadas, con un flujo neto de −41 070 viajes (−5,17 %). Las 104 estaciones tienen más salidas que llegadas (ratios individuales entre −15,8 % y −1,3 %), 671,4 salidas medias por estación y mes, una cuota de hora punta del 36,0 % y una duración media de 13,3 min. Su centroide (40,748, −73,929) y su extensión muestran un corredor discontinuo entre Manhattan y Queens/Brooklyn; las estaciones con mayor déficit son Broadway &amp; W 56 St y W 49 St &amp; 8 Ave. La recomendación es <strong>reponer bicicletas en C3 antes de la hora punta</strong>; C4 y C5 solo requieren vigilancia en hora punta y C0–C2 no son prioridad.</p>
+
+<figure class="figure">
+  <img src="figures/fig_heatmap.png" alt="Mapa de calor de demanda por día y hora">
+  <figcaption class="caption"><b>Figura 4.</b> Salidas medias por hora para cada día de la semana en el semestre (26 semanas completas). El máximo se alcanza los martes a las 17:00, con 11 114 salidas medias por hora.</figcaption>
+</figure>
+
+<h2><span class="num">07</span> Dashboard</h2>
+<p>El dashboard final es un HTML autocontenido de 5,75 MB con doce figuras Plotly, siete periodos (semestre y seis meses) y cuatro vistas interactivas: panorama, mapa de estaciones, demanda por día y hora, y estaciones y flujo neto, además de una vista de rendimiento y estabilidad. Lee solo agregados de <span class="mono">results/</span>, nunca datos crudos; Plotly, las fuentes y los estilos van embebidos, sin CDN ni teselas externas. La interacción incluye selector de periodo, filtro por clúster, hover, zoom y resaltado de la barra y la fila correspondientes al mes elegido. Se verificó en Chrome headless con 25 comprobaciones, cero peticiones externas y sin desbordamiento a 1440 y 390 px. La Figura 5 muestra la vista de rendimiento y estabilidad.</p>
+
+<figure class="figure">
+  <img src="figures/fig_dashboard_perf.png" alt="Captura de la vista de rendimiento del dashboard">
+  <figcaption class="caption"><b>Figura 5.</b> Captura del dashboard final: vista de rendimiento y estabilidad. Resume los 91,8 s de Spark frente a los 14,1 s de DuckDB, el shuffle escrito y las optimizaciones medidas.</figcaption>
+</figure>
+
+<p>Una decisión de diseño importante: el mapa y las tarjetas usan siempre la agrupación final del semestre; el selector de mes actualiza la actividad, el tamaño de los puntos, el heatmap y el top de estaciones, pero no reetiqueta los clústeres. Esto evita comparar etiquetas de k-means que no son estables entre meses (ARI medio 0,5207). El mapa usa coordenadas reales sin teselas y etiquetas aproximadas de distrito para funcionar sin red; se descartó <span class="mono">scattergeo</span> porque su topojson de 110 m no resuelve la costa de Nueva York a escala urbana. El HTML completo se abre directamente desde <span class="mono">dashboard/index.html</span> y se regenera con el comando documentado en el README.</p>
+
+<h2><span class="num">08</span> Rendimiento y cuellos de botella</h2>
+<p>La Tabla 4 compara Spark con DuckDB sobre el mismo Parquet. Spark tarda 91,8 s en las tres consultas y DuckDB 14,1 s; por consulta, DuckDB es 3,7× más rápido en demanda, 21,9× en flujo neto y 11,4× en la matriz OD. Es un resultado esperable en una sola máquina y con 2 hilos: DuckDB evita el arranque de la JVM y el costo de los <span class="mono">shuffles</span>. No se oculta: Spark se justifica por el pipeline completo de seis meses, la reproducibilidad y la escala, no por este baseline local [9].</p>
+
+<table class="nobreak">
+  <caption><b>Tabla 4.</b> Rendimiento de las tres consultas sobre 18 753 050 viajes. El pico de ejecución y el shuffle provienen de las métricas de Spark; DuckDB se ejecutó en un subproceso con 2 hilos. El dashboard (Figura 5) muestra el mismo shuffle en MiB (654,1 en total); esta tabla usa MB decimales.</caption>
+  <thead>
+    <tr><th>Consulta</th><th>Spark (s)</th><th>DuckDB (s)</th><th>Shuffle (MB)</th><th>Pico ejec. (MB)</th><th>Particiones</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Demanda</td><td>38,588</td><td>10,398</td><td>502,8</td><td>2 880</td><td>4</td></tr>
+    <tr><td>Flujo neto</td><td>24,099</td><td>1,100</td><td>2,6</td><td>2 464</td><td>2</td></tr>
+    <tr><td>Matriz OD</td><td>29,101</td><td>2,562</td><td>180,4</td><td>3 392</td><td>4</td></tr>
+    <tr class="total"><td>Total</td><td>91,788</td><td>14,060</td><td>685,8</td><td>—</td><td>—</td></tr>
+  </tbody>
+</table>
+<p>El cuello de botella es el <span class="mono">shuffle</span> de la demanda y de la matriz OD: 502,8 MB y 180,4 MB escritos, con dos y un <span class="mono">Exchange</span>, respectivamente. La demanda también es la consulta que más memoria de ejecución consume (2 880 MB de pico) y la que más se acerca al límite del driver; el RSS Java máximo fue 2 001 MB y el del clustering 2 362 MB, sin OOM. La ingesta es intensiva en E/S y se reparte en 279,2 s. Para reducir el costo se midieron cinco familias de optimización (Figura 6): Parquet frente a CSV (24,8× más rápido y 64× menos bytes), poda por <span class="mono">start_month</span> (8,4×), proyección de columnas (29,6× entre una y trece columnas) y <span class="mono">broadcast join</span> de la dimensión de estaciones (4,8× y cero shuffle) [12].</p>
+
+<figure class="figure">
+  <img src="figures/fig_performance.png" alt="Rendimiento Spark y DuckDB y optimizaciones">
+  <figcaption class="caption"><b>Figura 6.</b> Izquierda: tiempos de Spark y DuckDB por consulta (escala logarítmica). Derecha: ganancias medidas de las optimizaciones; los tiempos de los experimentos no incluyen la escritura final del CSV y no son comparables con la Tabla 4.</figcaption>
+</figure>
+
+<p>La rejilla de AQE y particiones no mostró una mejora concluyente: en los seis meses las configuraciones medidas quedan dentro del 2,5 %. Se mantiene AQE activo y 16 particiones porque reduce las particiones de salida (4 frente a 16 sin AQE) y el pico de ejecución (976 frente a 1 280 MB) con un tiempo similar; 64 particiones es una alternativa marginal. Las ganancias grandes vienen del formato columnar, la poda y el broadcast, no de ajustar el shuffle. Los planes iniciales y finales, las 56 mediciones y las capturas de la Spark UI están en <span class="mono">results/perf/</span>.</p>
+
+<h2><span class="num">09</span> Ética, privacidad y limitaciones</h2>
+<p>El dataset no contiene datos personales: no hay ID de usuario y <span class="mono">ride_id</span> es aleatorio. El análisis se hace sobre agregados por estación y hora, no se intenta reidentificar a ninguna persona y no se redistribuye el dato crudo; solo se publican scripts, resultados agregados y figuras pequeñas, conforme a la licencia [2]. La declaración de uso de IA se incluye al final de esta sección.</p>
+<p><strong>Limitaciones.</strong> El periodo cubre seis meses (enero–junio), así que la estacionalidad se describe, no se extrapola al verano o al invierno siguientes. La elección de <span class="math">k</span>&nbsp;=&nbsp;6 es una decisión de interpretabilidad: la silueta máxima (<span class="math">k</span>&nbsp;=&nbsp;3, 0,3511) pierde el déficit y <span class="math">k</span>&nbsp;=&nbsp;5 tampoco lo conserva. La estabilidad es parcial: el clúster de déficit no se aísla en marzo–mayo, aunque 96 de las 104 estaciones siguen en déficit individual al menos tres meses calendario y 25 los seis; por proporción de meses activos, 98 pasan al menos la mitad y 28 todos. El entorno es una laptop con 6,9 GB de RAM y <span class="mono">local[2]</span>, por lo que los tiempos no representan un clúster; DuckDB fue más rápido en este volumen. Persisten una llegada de junio sin estación de destino (una fila de flujo neto con clave nula) y nueve IDs con deriva menor de nombre o coordenadas. El mapa no incluye límites oficiales ni teselas y el dashboard no es un sistema de rebalanceo en producción: es una herramienta analítica reproducible.</p>
+<p><strong>Uso de asistentes de IA.</strong> Se utilizó OpenCode como apoyo para redactar y revisar código, documentación y depuración. El estudiante ejecutó, revisó y validó cada cambio, y puede explicar y modificar cualquier parte del código. Esta declaración sigue la regla de integridad académica de la orientación.</p>
+
+<h2><span class="num">10</span> Conclusiones y referencias</h2>
+<p>La pregunta tiene respuesta con evidencia: la demanda se concentra en las horas punta laborables y crece con la temporada; el flujo neto revela fuentes y sumideros sistemáticos; y k-means separa seis grupos con un clúster de déficit de 104 estaciones, −41 070 viajes netos y una persistencia media del 75,8 % de los meses activos. La recomendación operativa es reponer bicicletas en ese corredor antes de la hora punta y vigilar los dos grupos de alta demanda. El aporte metodológico es el pipeline reproducible con Parquet, consultas Spark verificadas contra DuckDB, optimización medida y un dashboard que se abre sin red. Como trabajo futuro se propone ampliar el periodo, incorporar límites de distrito en el mapa, añadir un modelo de predicción por estación y explorar rebalanceo en streaming.</p>
+
+<ol class="refs">
+  <li><span class="n">[1]</span> Lyft Bikes and Scooters, «Citi Bike Trip Data», 2024. [En línea]. Disponible: <span class="mono">https://s3.amazonaws.com/tripdata/index.html</span></li>
+  <li><span class="n">[2]</span> Citi Bike, «Data Sharing Policy», 2024. [En línea]. Disponible: <span class="mono">https://www.citibikenyc.com/data-sharing-policy</span></li>
+  <li><span class="n">[3]</span> M. Zaharia, R. S. Xin, P. Wendell, T. Das, M. Armbrust, A. Dave, X. Meng, J. Rosen, S. Venkataraman, M. J. Franklin, A. Ghodsi, J. Gonzalez, S. Shenker y I. Stoica, «Apache Spark: A unified engine for big data processing», <i>Communications of the ACM</i>, vol. 59, n.º 11, pp. 56–65, 2016.</li>
+  <li><span class="n">[4]</span> M. Armbrust, R. S. Xin, C. Lian, Y. Huai, D. Liu, J. K. Bradley, X. Meng, T. Kaftan, M. J. Franklin, A. Ghodsi y M. Zaharia, «Spark SQL: Relational data processing in Spark», en <i>Proc. ACM SIGMOD</i>, 2015, pp. 1383–1394.</li>
+  <li><span class="n">[5]</span> D. Arthur y S. Vassilvitskii, «k-means++: The advantages of careful seeding», en <i>Proc. ACM-SIAM SODA</i>, 2007, pp. 1027–1035.</li>
+  <li><span class="n">[6]</span> P. J. Rousseeuw, «Silhouettes: A graphical aid to the interpretation and validation of cluster analysis», <i>Journal of Computational and Applied Mathematics</i>, vol. 20, pp. 53–65, 1987.</li>
+  <li><span class="n">[7]</span> I. T. Jolliffe, <i>Principal Component Analysis</i>, 2.ª ed. Nueva York: Springer, 2002.</li>
+  <li><span class="n">[8]</span> L. Hubert y P. Arabie, «Comparing partitions», <i>Journal of Classification</i>, vol. 2, n.º 1, pp. 193–218, 1985.</li>
+  <li><span class="n">[9]</span> M. Raasveldt y H. Mühleisen, «DuckDB: An embeddable analytical database», en <i>Proc. ACM SIGMOD</i>, 2019, pp. 1981–1984.</li>
+  <li><span class="n">[10]</span> Plotly Technologies Inc., «Plotly», 2015. [En línea]. Disponible: <span class="mono">https://plotly.com</span></li>
+  <li><span class="n">[11]</span> Apache Software Foundation, «Apache Parquet», 2024. [En línea]. Disponible: <span class="mono">https://parquet.apache.org</span></li>
+  <li><span class="n">[12]</span> Apache Software Foundation, «Apache Spark 3.5.1 documentation», 2024. [En línea]. Disponible: <span class="mono">https://spark.apache.org/docs/3.5.1/</span></li>
+</ol>
+
+</body>
+</html>
