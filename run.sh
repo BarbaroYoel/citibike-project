@@ -20,7 +20,8 @@
 #            stability compara la corrida final con results/months/AAAA-MM/;
 #            experiments ejecuta los experimentos de optimización de F3-02
 #   EXPERIMENTS_ONLY  grupo de experimentos o all (def. all)
-#   CLUSTER_K  k del clustering o 'auto' (def. auto); la corrida final usa 6
+#   CLUSTER_K  k del clustering o 'auto' (def. 6, la corrida final); 'auto'
+#            elige la silueta máxima y es solo para exploración
 #   IMAGE    imagen Docker (def. pgvd:2026)
 #   VENV_PYTHON  intérprete del dashboard (def. dashboard/.venv/bin/python)
 #   DRY_RUN  1 = imprime los comandos sin ejecutarlos
@@ -29,7 +30,7 @@ cd "$(dirname "$0")"
 
 MONTHS="${MONTHS:-202401}"
 STAGES="${STAGES:-ingest,queries,clustering,dashboard}"
-CLUSTER_K="${CLUSTER_K:-auto}"
+CLUSTER_K="${CLUSTER_K:-6}"
 EXPERIMENTS_ONLY="${EXPERIMENTS_ONLY:-all}"
 RESULTS_DIR="${RESULTS_DIR:-results}"
 IMAGE="${IMAGE:-pgvd:2026}"

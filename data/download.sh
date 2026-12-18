@@ -8,7 +8,7 @@
 #   DATA_DIR=/data/citibike bash data/download.sh
 set -euo pipefail
 
-BASE_URL="https://s3.amazonaws.com/tripdata"
+BASE_URL="${BASE_URL:-https://s3.amazonaws.com/tripdata}"
 REPO_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 DATA_DIR="${DATA_DIR:-$REPO_DIR/data/raw}"
 MONTHS="${MONTHS:-202401}"
@@ -43,7 +43,12 @@ for ym in $MONTHS; do
   fi
 
   # Si hay un .part, se decide si reanudar, recuperar o reiniciar.
-  if [[ ! -f "$zip" && -f "$part" && -n "$expected" ]]; then
+  # Con descarga por rangos el .part se preasigna al tamaño final, así que el
+  # tamaño no indica si está completo: manda el manifest .ranges y
+  # download_range.py reanuda únicamente los rangos pendientes.
+  if [[ ! -f "$zip" && -f "$part" && -f "${part}.ranges" ]]; then
+    echo "[resume] $part tiene rangos registrados; se continúa con el manifest"
+  elif [[ ! -f "$zip" && -f "$part" && -n "$expected" ]]; then
     actual=$(stat -c%s "$part")
     if (( actual == expected )); then
       if unzip -tq "$part" >/dev/null 2>&1; then
@@ -71,10 +76,14 @@ for ym in $MONTHS; do
 
     range_dl="$REPO_DIR/data/download_range.py"
     if [[ "${PARALLEL:-1}" == "1" ]] && command -v python3 >/dev/null 2>&1 && [[ -f "$range_dl" ]]; then
+      size_args=()
+      if [[ -n "$expected" ]]; then
+        size_args=(--size "$expected")
+      fi
       python3 "$range_dl" \
         --url "$url" \
         --output "$part" \
-        --size "$expected" \
+        "${size_args[@]}" \
         --connections "${CONNECTIONS:-8}"
     else
       echo "[download] $url"

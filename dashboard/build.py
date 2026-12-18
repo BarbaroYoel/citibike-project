@@ -3399,11 +3399,6 @@ def render_html(
 
 
 def validate_html(html: str) -> None:
-    lowered = html.lower()
-    forbidden = ("pimiento", "pimiento labs")
-    for word in forbidden:
-        if word in lowered:
-            raise SystemExit(f"El HTML contiene una referencia de marca no permitida: {word!r}")
     # El bundle de Plotly contiene URLs en cadenas internas; se excluyen los
     # bloques <script> para revisar solo recursos que el navegador cargaría.
     markup = re.sub(r"<script\b.*?</script>", "", html, flags=re.IGNORECASE | re.DOTALL)

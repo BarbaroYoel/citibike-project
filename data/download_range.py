@@ -72,6 +72,14 @@ def main() -> int:
         if state.get("total") != total:
             print(f"[warn] manifest distinto (esperaba {total}); se reinicia", file=sys.stderr)
             os.remove(manifest_path)
+            if os.path.exists(args.output):
+                os.remove(args.output)
+            state = None
+        elif not os.path.exists(args.output) or os.path.getsize(args.output) != total:
+            print("[warn] el manifest no coincide con el archivo parcial; se reinicia", file=sys.stderr)
+            os.remove(manifest_path)
+            if os.path.exists(args.output):
+                os.remove(args.output)
             state = None
         else:
             ranges = [tuple(x) for x in state["ranges"]]
@@ -110,9 +118,10 @@ def main() -> int:
     os.ftruncate(fd, total)
 
     n = max(1, min(args.connections, 32))
+    base_done = start + sum(e - s + 1 for s, e in done)
     print(f"[download] {url}")
-    print(f"[download] {human(start)}/{human(total)} ya descargados "
-          f"({start * 100 / total:.1f}%); {len(pending)} rangos, {n} conexiones")
+    print(f"[download] {human(base_done)}/{human(total)} ya descargados "
+          f"({base_done * 100 / total:.1f}%); {len(pending)} rangos, {n} conexiones")
 
     lock = threading.Lock()
     transferred = 0
@@ -147,10 +156,11 @@ def main() -> int:
                     now = time.time()
                     if now - last_print >= 1.0:
                         last_print = now
-                        pct = (start + transferred) * 100 / total
+                        completed = base_done + transferred
+                        pct = completed * 100 / total
                         spd = transferred / max(now - t0, 0.001)
-                        eta = (total - start - transferred) / max(spd, 1)
-                        print(f"[progress] {human(start + transferred)}/{human(total)} "
+                        eta = (total - completed) / max(spd, 1)
+                        print(f"[progress] {human(completed)}/{human(total)} "
                               f"({pct:.1f}%) - {human(spd)}/s - ETA {eta:.0f}s",
                               flush=True)
                 return

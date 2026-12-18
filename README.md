@@ -70,7 +70,8 @@ dashboard final.
 
 ## Instalación y ejecución
 
-**Requisitos:** Docker, imagen `pgvd:2026`, ~4 GB de RAM libre y ~5 GB de disco.
+**Requisitos:** Docker, imagen `pgvd:2026`, ~4 GB de RAM libre y ~8 GB de disco
+(3,68 GB de ZIP crudos + ~3,68 GB de CSV extraídos + 0,74 GB de Parquet).
 El host usa Python 3.14, incompatible con PySpark 3.5.1; las etapas Spark corren
 dentro de la imagen del curso y el dashboard se genera en el host con un venv
 local.
@@ -89,18 +90,28 @@ bash run.sh
 ```
 
 Ejecuta en orden: ingesta de enero → consultas Spark + baseline DuckDB →
-clustering + PCA → dashboard HTML. Los resultados quedan en `results/` y el
-HTML en `dashboard/index.html`. El comando por defecto reproduce el prototipo
-de enero; para el semestre completo usa `MONTHS=all` y la corrida final de
-clustering descrita abajo. Requiere los ZIP mensuales en `data/raw/`; si
-faltan, descárgalos antes con `bash data/download.sh` (ver más abajo).
+clustering + PCA → dashboard HTML. Los resultados del mes quedan en
+`results/months/2024-01/` y el HTML en `dashboard/index.html`. El comando por defecto reproduce el prototipo
+de enero; para reproducir la entrega final completa (6 meses, clustering con
+`k = 6`, estabilidad y dashboard) usa el comando único verificado desde un clon
+limpio:
+
+```bash
+MONTHS=all MONTH=all CLUSTER_K=6 STAGES=ingest,queries,clustering,stability,dashboard bash run.sh
+```
+
+Ese comando requiere los ZIP mensuales en `data/raw/` y el venv del dashboard;
+las corridas mensuales de clustering (`results/months/AAAA-MM/`) se conservan
+versionadas y la etapa `stability` las compara contra la corrida final. Si
+faltan los ZIP, descárgalos antes con `bash data/download.sh` (ver más abajo).
 
 Variables útiles:
 
 ```bash
 MONTHS=202401 bash run.sh                # mes de ingesta (por defecto)
 MONTH=2024-01 bash run.sh                # mes ISO para consultas/clustering/dashboard
-MONTH=all STAGES=clustering CLUSTER_K=6 bash run.sh   # clustering final del semestre
+MONTH=all STAGES=clustering CLUSTER_K=6 bash run.sh   # clustering final del semestre (CLUSTER_K=6 por defecto)
+CLUSTER_K=auto STAGES=clustering bash run.sh          # exploración: elige k por silueta máxima (puede pisar resultados)
 STAGES=stability bash run.sh             # compara meses y corrida final
 STAGES=experiments bash run.sh           # experimentos de optimización F3-02
 EXPERIMENTS_ONLY=aqe STAGES=experiments bash run.sh   # solo la rejilla AQE
@@ -211,10 +222,13 @@ citibike-project/
 │   ├── informe.pdf            # informe final (7 páginas)
 │   ├── figures.py             # genera las figuras desde results/
 │   ├── figures/               # figuras PNG del informe
-│   ├── build_informe.sh       # regenera el PDF con Chrome
-│   └── defensa.pdf            # Hito 3 (pendiente)
+│   └── build_informe.sh       # regenera el PDF con Chrome
 └── .agent-memory/             # memoria local, no versionada
 ```
+
+El material de la defensa (PDF, guion, demo y hoja de ensayo) se mantiene fuera
+del repositorio en `../defensa-citibike/`; no se versiona aquí. Queda pendiente
+el ensayo cronometrado (`F3-05.4`) y la defensa oral.
 
 ## Resultados principales
 
@@ -287,9 +301,10 @@ citibike-project/
   memoria, particiones, shuffle, cobertura, elección de `k` y optimización).
   Planes finales en `results/perf/plans/`; capturas de la Spark UI en
   `results/perf/ui/`.
-- **Estado:** F3-01.1–.3, F3-02, F3-03 y F3-04 cerradas. Pendientes F3-05
-  (defensa) y F3-06 (reproducibilidad); F2-06.3 sigue en pausa por la
-  publicación del repositorio.
+- **Estado:** F3-01.1–.3, F3-02, F3-03, F3-04 y F3-06 cerradas (reproducibilidad
+  verificada desde un clon limpio el 2026-12-14). Pendientes F3-05.4 (ensayo
+  cronometrado) y la defensa oral; F2-06.3 sigue en pausa por la publicación
+  del repositorio.
 
 ## Informe final
 
@@ -366,8 +381,8 @@ cambio, y puede explicar y modificar cualquier parte del código.
 - [x] F3-02: experimentos de CSV/Parquet, poda, broadcast, AQE y shuffle.
 - [x] F3-03: dashboard final del semestre con selector de mes, rendimiento y estabilidad.
 - [x] F3-04: informe final en PDF (7 páginas, `docs/informe.pdf`).
-- [ ] F3-05: defensa individual y demo.
-- [ ] F3-06: reproducibilidad desde un clon limpio.
+- [ ] F3-05: defensa individual y demo (material listo fuera del repo; pendiente el ensayo cronometrado y la defensa oral).
+- [x] F3-06: reproducibilidad desde un clon limpio verificada el 2026-12-14.
 
 ## Memoria del proyecto
 
